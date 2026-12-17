@@ -1,0 +1,5 @@
+import MultiEntropy.Basic
+import MultiEntropy.Theorem1_Renyi2
+import MultiEntropy.Theorem2_Contraction
+import MultiEntropy.Theorem3_NonPositivity
+import MultiEntropy.Theorem4_PhaseDiagram

@@ -1,0 +1,43 @@
+name: Verification CI (Lean 4.36.0 + Zero-Float Python + Adversarial Pytest)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  python-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip numpy pytest
+      - name: Run zero-float exact verifier (AST=(0,0,0,0))
+        run: python scripts/verify_zero_float.py
+      - name: Run adversarial pytest suite
+        run: pytest -q -W error tests/test_adversarial.py
+
+  lean4-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build pure-Init Lean 4.36.0 library with --wfail
+        working-directory: lean
+        run: lake build --wfail
+      - name: Audit 100% of public theorem axioms (0 Classical.choice, 0 sorry, 0 native_decide)
+        working-directory: lean
+        run: |
+          lake env lean AuditAxioms.lean | tee axioms_report.txt
+          THM_COUNT=$(grep -h "^theorem " MultiEntropy/*.lean | wc -l)
+          TOTAL_LINES=$(grep -c "MultiEntropy\." axioms_report.txt)
+          echo "Public theorems: $THM_COUNT, Audited lines: $TOTAL_LINES"
+          test "$THM_COUNT" -eq "$TOTAL_LINES"
+          ! grep -E "Classical\.choice|sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms_report.txt

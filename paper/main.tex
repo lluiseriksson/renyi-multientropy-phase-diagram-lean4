@@ -1,0 +1,708 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Complete Monotonicity Phase Diagram of Renyi Multi-Entropy},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\cyc}{cyc}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title{\textbf{Complete Monotonicity Phase Diagram of R\'enyi Multi-Entropy: Arbitrary-Party R\'enyi-2 Positivity, Universal Single-Party Saturation, and Antisymmetric Non-Positivity}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the complete coarse-graining monotonicity phase diagram of the $q$-party $n$-th R\'enyi multi-entropy across all integers $q \ge 2$ and $n \ge 2$, resolving every remaining open regime of the monotonicity conjecture of Gadde, Jain, Krishna, Kulkarni, and Sharma (\emph{JHEP} 02 (2024) 025) following Jansma's refutation (\texttt{arXiv:2612.25622}) for $(q \ge 4, n \ge 3)$ and building on prior tripartite and convexity results by Penington, Walter, and Witteveen, Gadde, Jain, and Kulkarni, Tasuki, and the TrureTuring library. First, for $n = 2$ and every $q \ge 3$, a codimension-2 replica-boundary realignment in a uniform gauge constructs a positive semidefinite operator $M_{\mathrm{cut}} = L^\dagger L$ satisfying $\Tr(M_{\mathrm{cut}}) = Z_2^{(q-1)}$ and $\Tr(M_{\mathrm{cut}}^2) = Z_2^{(q)}$. While edge-convexity of Gadde, Jain, and Kulkarni (\texttt{arXiv:2406.17447}) already yields positivity and the upper bound via twirling, our realignment proves the opposite coarse-graining monotonicity inequality $Z_2^{(q)} \le (Z_2^{(q-1)})^2$ ($\psi\mathrm{CG}$, $\rho\mathrm{CG}$, $\rho\mathrm{PT}$ across the entire partition lattice $\Pi(q)$) together with the exact deficit $0 \le S_2^{(q)} - S_2^{(q-1)} = 2^{2-q} S_2(\sigma_{\mathrm{cut}}) \le \log r$ ($r = \min(r_{q-1}, r_q)$), where lower equality holds iff $\rank(M_{\mathrm{cut}}) = 1$ and upper equality holds iff $\rank(M_{\mathrm{cut}}) = r^{2^{q-2}}$ with $\sigma_{\mathrm{cut}}$ flat on its support. At $q = 3$, upper-bound attainment for prescribed local ranks $(r_2, r_3)$ obeys the exact divisibility criterion $\min(r_2,r_3) \mid \max(r_2,r_3)$ (with $d_1 \ge \max(r_2,r_3)/\min(r_2,r_3)$); at $q = 4$, the linear cluster state $|C_4\rangle$ has $I(C:D) = 0$ yet cut spectrum $\{\frac{1}{32}, \frac{1}{32}\}$ and deficit $\frac{1}{4}\log 2 > 0$. Second, for every $q \ge 3$ and $n \ge 2$, Schmidt slicing gives $Z_n^{(q)} = \Tr((\Lambda W)^n)$ with $\|W\|_{\mathrm{op}} \le 1$, proving unconditionally $|Z_n^{(q)}| \le (\Tr\rho_{A_k}^n)^{n^{q-2}}$ with equality iff $\rho_{A_{\setminus k}} = \bigotimes_{j \ne k} \rho_{A_j}$, so global single-party coarse-graining survives inside $(q \ge 4, n \ge 3)$. Third, on the antisymmetric Werner purifications $|\psi_{\mathrm{asym}}^{(d)}\rangle$, an explicit $SU(3) \times \mathbb{Z}_3$ diagonalization of $T_3$ explains $Z_3^{(3)} = 0$, a $\mathbb{Z}[S_n]$ group-algebra expansion and weight-block transfer calculation yield exact negative witnesses through $n = 9$ ($P_4(3) = -1680$, $P_5(3) = -21264$, $P_6(5) = -9\,852\,936\,560$, $P_7(4) = -78\,439\,540\,608$, $P_8(7) = -4\,365\,479\,508\,954\,400\,704$, $P_9(3) = -73\,318\,696\,624\,368$), and continuous orthogonal interpolation plus ancilla extension refute universal strict positivity for every $q \ge 3$ and $3 \le n \le 9$ (with strictly negative witnesses for all $q \ge 3$ at odd $n \in \{5, 7, 9\}$). Supporting integer-spectrum inequalities, polynomial factorizations, and concrete exact-rational certificates are checked in pure-\texttt{Init} Lean~4.36.0 and a zero-float Python verifier.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction and Prior Context}
+\label{sec:intro}
+
+Quantifying genuinely multipartite entanglement in quantum many-body systems and holography remains a central problem of quantum information theory and mathematical physics. Motivated by multi-boundary wormholes and generalized replica constructions in $\mathrm{AdS}/\mathrm{CFT}$, Gadde, Krishna, and Sharma~\cite{Gadde2022,Gadde2023} introduced the $q$-party R\'enyi multi-entropy $S_n^{(q)}(A_1 : \dots : A_q)$ as a permutation-symmetric family of local-unitary invariants built from $n^{q-1}$ replicas of a $q$-party pure state $|\psi\rangle$ contracted along the generators of the finite abelian group $\mathbb{Z}_n^{q-1}$.
+
+In a foundational study of the information-theoretic axioms of multi-entropy, Gadde, Jain, Krishna, Kulkarni, and Sharma~\cite{Gadde2024} conjectured that $S_n^{(q)}$ is monotonically non-increasing under coarse-graining (merging) of parties for all integers $q \ge 2$ and $n \ge 2$, formulated via the signed replica-invariant inequalities $\psi\mathrm{CG}$, $\rho\mathrm{CG}$, and $\rho\mathrm{PT}$ in~\cite[Eqs.~(1.13)--(1.15)]{Gadde2024}. They established monotonicity perturbatively near factorized states and reported numerical tests on random states~\cite[Sec.~6]{Gadde2024}, while leaving two additional questions open:
+\begin{enumerate}
+  \item \textbf{Saturation characterization} (\cite[Sec.~1.2, p.~7]{Gadde2024}): For $q = 3$, is $\psi\mathrm{CG}$ saturated if and only if the mutual information $I(A_a : A_b)$ between the merged parties vanishes? And why does higher-partite merging ($q \ge 4$) fail to correlate with vanishing mutual information?
+  \item \textbf{Replica partition-function positivity} (\cite[Footnote~2, p.~7]{Gadde2024}): Does the replica partition function $Z_n^{(q)}(|\psi\rangle)$ remain strictly positive for every pure state $|\psi\rangle$ and every $q, n \ge 2$?
+\end{enumerate}
+
+\subsection{Prior Results and Our Contributions}
+\label{sec:prior}
+
+Several directly relevant results on the tripartite case ($q = 3$), reflecting-cut constructions, stabilizer states, and the higher-partite interior ($q \ge 4, n \ge 3$) precede this work:
+\begin{itemize}
+  \item \textbf{Tripartite R\'enyi-2 realignment and arbitrary-party edge-convexity:} Penington, Walter, and Witteveen~\cite[Eq.~(2.6)]{PWW2022} established positivity of the tripartite R\'enyi-2 replica invariant via realignment; Tasuki~\cite[Eqs.~(2.19)--(2.21)]{Tasuki2026} derived the tripartite ($q = 3$) R\'enyi-2 reflected-purity deficit and its product-state saturation condition; and Gadde, Jain, and Kulkarni~\cite[Theorem~I.6, Proposition~III.1, Remark~III.3, and Secs.~III--IV]{Gadde2024b} established edge-convexity and the reflecting-cut squared-norm mechanism for the entire arbitrary-party R\'enyi-2 hypercube family. Notably, by local-unitary twirling on $\supp(\rho_{A_{q-1}})$ (or $\supp(\rho_{A_q})$), their edge-convexity already implies the lower partition-function bound $Z_2^{(q)} \ge \min(r_{q-1}, r_q)^{-2^{q-2}} (Z_2^{(q-1)})^2$, and hence both strict positivity $Z_2^{(q)} > 0$ and the upper entropic deficit bound $S_2^{(q)} - S_2^{(q-1)} \le \min(\log r_{q-1}, \log r_q)$. However, convexity alone does \emph{not} yield the opposite coarse-graining monotonicity inequality $Z_2^{(q)} \le (Z_2^{(q-1)})^2$ ($S_2^{(q)} \ge S_2^{(q-1)}$), nor the explicit cut-operator realignment $M_{\mathrm{cut}} = L^\dagger L$ and its exact endpoint characterizations.
+  \item \textbf{Tripartite ($q = 3$) monotonicity and saturation for all $n \ge 2$:} The public TrureTuring mathematical library~\cite{TrureTuring2026a,TrureTuring2026b} (November 2026) established the tripartite magnitude bound $|Z_n^{(3)}| \le \min_k (\Tr\rho_{A_k}^n)^n$ via transfer-matrix compression and proved the tripartite product-marginal saturation criterion $\rho_{BC} = \rho_B \otimes \rho_C$ for all $n \ge 2$.
+  \item \textbf{Tripartite ($q = 3$) positivity counterexamples at $n = 3, 4$:} The TrureTuring positivity study~\cite{TrureTuring2026c} established the fourth-order negative antisymmetric example $Z_4^{(3)} < 0$ (along with a zero along a Werner-state family), and Tasuki~\cite[Eqs.~(2.11)--(2.12)]{Tasuki2026} reported both $Z_3^{(3)} = 0$ and $Z_4^{(3)} = -35 / (2^{12} 3^{15})$ on the antisymmetric three-qutrit state $|\psi_{\mathrm{asym}}\rangle$.
+  \item \textbf{Stabilizer multi-entropy and disproof of $\psi\mathrm{CG}$ for $(q \ge 4, n \ge 3)$:} Czech, Feng, Harper, and Ju~\cite[Eqs.~(21), (28)]{Czech2026} computed the four-party linear cluster-state R\'enyi-2 multi-entropy ($S_2^{(4)} = \frac{9}{4}\log 2$ for a locally equivalent graph state). Very recently, Jansma~\cite{Jansma2026} (December 15, 2026) disproved $\psi\mathrm{CG}$ across all $(q \ge 4, n \ge 3)$ via an explicit four-qubit family extended by product ancillas.
+\end{itemize}
+
+Despite these advances, the entire \textbf{R\'enyi-2 monotonicity half-line ($n = 2$, all $q \ge 4$)}, \textbf{global single-party coarse-graining and saturation for all $q \ge 4, n \ge 2$}, the \textbf{exact arithmetic attainment condition for the R\'enyi-2 upper bound}, the \textbf{explicit cut-operator spectrum separating $I(C:D) = 0$ from saturation at $q = 4$}, and \textbf{higher-order ($5 \le n \le 9$) and all-$q \ge 3$ non-positivity witnesses} (together with a representation-theoretic explanation of $Z_3^{(3)} = 0$) remained open. The present monograph establishes five new results completing the monotonicity phase diagram across all $(q, n) \in \mathbb{Z}_{\ge 2}^2$:
+\begin{enumerate}
+  \item \textbf{Arbitrary-$q$ R\'enyi-2 codimension-2 Gram realignment and monotonicity (Theorem~\ref{thm:renyi2}):} Working in the uniform gauge $g_1 = 0$, $g_j = e_{j-1}$ ($2 \le j \le q$), we construct a positive semidefinite replica-boundary operator $M_{\mathrm{cut}} = L^\dagger L \succeq 0$ for \emph{every} $q \ge 3$ satisfying $\Tr(M_{\mathrm{cut}}) = Z_2^{(q-1)}$ and $\Tr(M_{\mathrm{cut}}^2) = Z_2^{(q)}$. This establishes the coarse-graining monotonicity inequality $Z_2^{(q)} \le (Z_2^{(q-1)})^2$ ($\psi\mathrm{CG}$, $\rho\mathrm{CG}$, $\rho\mathrm{PT}$ across the entire partition lattice $\Pi(q)$ at $n = 2$), simultaneously reproves strict positivity and the upper bound of~\cite{Gadde2024b} in one unified operator identity $S_2^{(q)} - S_2^{(q-1)} = 2^{2-q} S_2(\sigma_{\mathrm{cut}}) \in [0, \log r]$, and characterizes both endpoints ($\rank(M_{\mathrm{cut}}) = 1$ for lower saturation; maximal rank $r^{2^{q-2}}$ with flat $\sigma_{\mathrm{cut}}$ for upper saturation).
+  \item \textbf{Exact divisibility obstruction at $q = 3$ and cut-spectrum separation at $q = 4$ (Proposition~\ref{prop:divisibility} and Theorem~\ref{thm:renyi2}(4)):} For $q = 3$ and prescribed local ranks $(r_2, r_3)$ with $r = \min(r_2, r_3) \le s = \max(r_2, r_3)$ ($d_2 \ge r_2, d_3 \ge r_3$), the upper endpoint $\log r$ is attained iff $r \mid s$ and $d_1 \ge s/r$; in particular $(r_2, r_3) = (2, 3)$ never attains $\log 2$. At $q = 4$, refining the stabilizer entropy calculation of~\cite{Czech2026}, we compute the exact replica-boundary cut spectrum $\{\frac{1}{32}, \frac{1}{32}\}$ of $|C_4\rangle$ ($I(C:D) = 0$ yet $\rank(M_{\mathrm{cut}}) = 2$, $\Delta S_2 = \frac{1}{4}\log 2 > 0$), proving analytically that $I(C:D) = 0$ is not sufficient for saturation at $q = 4$.
+  \item \textbf{Arbitrary-$q$ single-party contraction bound and complete-factorization saturation (Theorem~\ref{thm:contraction}):} Generalizing~\cite{TrureTuring2026a,TrureTuring2026b} to every $q \ge 3$ and $n \ge 2$, we prove $|Z_n^{(q)}| \le (\Tr\rho_{A_k}^n)^{n^{q-2}}$ with equality iff $\rho_{A_{\setminus k}} = \bigotimes_{j \ne k} \rho_{A_j}$, showing that global single-party coarse-graining holds universally even inside $(q \ge 4, n \ge 3)$.
+  \item \textbf{$SU(3) \times \mathbb{Z}_3$ mechanism, $\mathbb{Z}[S_n]$ loop polynomials, and all-$q$ non-positivity for $3 \le n \le 9$ (Theorem~\ref{thm:nonpositivity} and Corollary~\ref{cor:nonpos_allq}):} We diagonalize $T_3$ analytically via $SU(3) \times \mathbb{Z}_3$, derive $T_n = d I + B \in \mathbb{Z}[S_n]$, certify exact integer loop polynomials $P_2(d)$--$P_8(d)$ and weight-block trace $P_9(3)$ yielding negative witnesses $P_4(3) = -1680$, $P_5(3) = -21264$, $P_6(5) = -9\,852\,936\,560$, $P_7(4) = -78\,439\,540\,608$, $P_8(7) = -4\,365\,479\,508\,954\,400\,704$, and $P_9(3) = -73\,318\,696\,624\,368$, and prove via continuous orthogonal interpolation and ancilla extension that universal strict positivity fails for every $q \ge 3$ and $3 \le n \le 9$ (with strictly negative witnesses for all $q \ge 3$ at odd $n \in \{5, 7, 9\}$).
+  \item \textbf{Complete monotonicity phase diagram and exact rational verification (Theorem~\ref{thm:phase_diagram} and Example~\ref{ex:jansma}):} Combining our arbitrary-$q$ theorems with~\cite{Jansma2026} classifies step-by-step $\psi\mathrm{CG}$ and global $1$-party coarse-graining across all $(q, n) \in \mathbb{Z}_{\ge 2}^2$ (Table~\ref{tab:phase_diagram}), while leaving positivity for arbitrary replica order $n \ge 10$ as an open general problem.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete monotonicity phase diagram and positivity status of the $q$-party $n$-th R\'enyi multi-entropy for all integers $q \ge 2$ and $n \ge 2$. Here signed $\psi\mathrm{CG}$ denotes $Z_n^{(q)} \le (Z_n^{(q-1)})^n$ (Gadde et al.~\cite[Eqs.~(1.13)--(1.15)]{Gadde2024}, equivalent to $S_n^{(q)} \ge S_n^{(q-1)}$ on the positive domain), $1$-party CG denotes the unconditional magnitude bound $|Z_n^{(q)}| \le (\Tr\rho_{A_k}^n)^{n^{q-2}}$, and positivity denotes $Z_n^{(q)}(|\psi\rangle) > 0$ for all nonzero pure states.}
+\label{tab:phase_diagram}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Regime & Signed $\psi\mathrm{CG}$ & $1$-party CG & Positivity $Z_n^{(q)} > 0$ & Source \\
+\midrule
+$q = 2$, $n \ge 2$ & Trivial & Equality & Always holds & Standard R\'enyi \\
+$n = 2$, $q \ge 3$ & \textbf{Holds} & \textbf{Holds} & \textbf{Always holds} & \cite{PWW2022,Gadde2024b,Tasuki2026}, \textbf{Thm.~\ref{thm:renyi2}} \\
+$q = 3$, $n \ge 3$ & \textbf{Holds} & \textbf{Holds} & Fails $3 \le n \le 9$; $n\!\ge\!10$ unresolved & \cite{TrureTuring2026a,TrureTuring2026b,TrureTuring2026c,Tasuki2026}, \textbf{Thms.~\ref{thm:contraction}, \ref{thm:nonpositivity}} \\
+$q \ge 4$, $n \ge 3$ & Fails & \textbf{Holds} & Fails $3 \le n \le 9$; $n\!\ge\!10$ unresolved & \cite{Jansma2026}, \textbf{Thms.~\ref{thm:contraction}, \ref{thm:nonpositivity}}, \textbf{Cor.~\ref{cor:nonpos_allq}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries and Replica Conventions}
+\label{sec:prelim}
+
+Let $q \ge 2$ and $n \ge 2$ be integers, and let $\mathcal{H} = \mathcal{H}_1 \otimes \dots \otimes \mathcal{H}_q$ be a finite-dimensional multipartite Hilbert space with $d_j = \dim \mathcal{H}_j < \infty$. For any pure state $|\psi\rangle \in \mathcal{H}$ normalized to $\langle \psi | \psi \rangle = 1$, we denote the reduced density operator on $X \subseteq \{1,\dots,q\}$ by $\rho_{A_X} = \Tr_{A_{\setminus X}}(|\psi\rangle\langle\psi|)$, its rank by $r_X = \rank(\rho_{A_X})$, and its $n$-th R\'enyi entropy by $S_n(A_X) = \frac{1}{1-n}\log \Tr(\rho_{A_X}^n)$ (using natural logarithms throughout).
+
+\begin{definition}[Replica group and $q$-party R\'enyi partition function]
+\label{def:Znq}
+Let $G := \mathbb{Z}_n^{q-1}$ be the additive abelian group of order $N := |G| = n^{q-1}$, with standard basis $e_1, \dots, e_{q-1} \in G$. For any $g \in G$ and party $j \in \{1,\dots,q\}$, let $\Sigma_g^{(j)}$ be the unitary permutation operator on $\mathcal{H}_j^{\otimes N}$ (with tensor factors indexed by $x \in G$) acting on product basis states by
+\begin{equation}
+\label{eq:shift_def}
+  \Sigma_g^{(j)} \bigotimes_{x \in G} |a_j^{(x)}\rangle_x := \bigotimes_{x \in G} |a_j^{(x - g)}\rangle_x,
+\end{equation}
+so that in $\langle \psi |^{\otimes N} (\bigotimes_{j=1}^q \Sigma_{g_j}^{(j)}) |\psi\rangle^{\otimes N}$ the bra index $\tilde a_j^{(x)}$ of party $j$ at copy $x$ contracts with the ket index $a_j^{(x - g_j)}$ at copy $x - g_j$ (equivalently, $\tilde a_j^{(x)} = a_j^{(x - g_j)}$, or the ket at copy $x$ contracts with the bra at copy $x + g_j$). Choose $q$ shifts $g_1, \dots, g_q \in G$ such that one shift vanishes and the remaining $q-1$ shifts form a $\mathbb{Z}_n$-basis of $G$. (Throughout, we label the $q-1$ coordinates of $x \in G$ by the parties shifting them: $(x_2, \dots, x_q)$ in the uniform gauge $g_1 = 0$, $g_j = e_{j-1}$ of Section~\ref{sec:thm1}, versus $(x_1, x_3, \dots, x_q)$ in the gauge $g_2 = 0$, $g_1 = e_1$, $g_j = e_{j-1}$ of Section~\ref{sec:thm2}.) The \emph{$q$-party $n$-th R\'enyi replica partition function} is
+\begin{equation}
+\label{eq:Znq_def}
+  Z_n^{(q)}(A_1 : \dots : A_q) := \langle \psi |^{\otimes N} \Bigg(\bigotimes_{j=1}^q \Sigma_{g_j}^{(j)}\Bigg) |\psi\rangle^{\otimes N}
+  = \Tr\!\Bigg(\big(|\psi\rangle\langle\psi|\big)^{\otimes N} \bigotimes_{j=1}^q \Sigma_{g_j}^{(j)}\Bigg).
+\end{equation}
+On the positive domain $Z_n^{(q)}(A_1 : \dots : A_q) > 0$, the real-valued \emph{$q$-party $n$-th R\'enyi multi-entropy} is
+\begin{equation}
+\label{eq:Snq_def}
+  S_n^{(q)}(A_1 : \dots : A_q) := \frac{1}{(1-n) n^{q-2}} \log Z_n^{(q)}(A_1 : \dots : A_q).
+\end{equation}
+Under the extended-real convention we assign $S_n^{(q)} = +\infty$ when $Z_n^{(q)} = 0$, whereas for $Z_n^{(q)} < 0$ the real logarithmic entropy \eqref{eq:Snq_def} is undefined and inequalities must be stated directly for the real replica invariant $Z_n^{(q)}$. For the terminal one-party partition of $\{1,\dots,q\}$, we adopt the standard trivial normalization $Z_n^{(1)} := 1$ and $S_n^{(1)} := 0$ (so that $S_2^{(2)}(A : B) \ge S_2^{(1)}(AB) = 0$ holds automatically at the top of the partition lattice $\Pi(q)$).
+\end{definition}
+
+\begin{lemma}[Gauge invariance, symmetry, reality, and ancilla multiplicativity]
+\label{lem:reality}
+For every $q \ge 2$, $n \ge 2$, and normalized pure state $|\psi\rangle \in \mathcal{H}_1 \otimes \dots \otimes \mathcal{H}_q$:
+\begin{enumerate}
+  \item $Z_n^{(q)}(A_1 : \dots : A_q)$ is invariant under any global shift translation $(g_1,\dots,g_q) \mapsto (g_1 + h, \dots, g_q + h)$ ($h \in G$) and under any group automorphism $\phi \in \mathrm{Aut}(G)$ applied simultaneously to $(g_1,\dots,g_q)$. In particular, $Z_n^{(q)}$ is symmetric in all $q$ parties and independent of which party is held unshifted.
+  \item $Z_n^{(q)}(A_1 : \dots : A_q) \in \mathbb{R}$.
+  \item For every $q \ge 3$ and any product state $|\psi\rangle = |\psi'\rangle_{A_1\dots A_{q-1}} \otimes |\phi\rangle_{A_q}$ with $\langle \phi|\phi\rangle = 1$, one has $Z_n^{(q)}(|\psi\rangle) = \big(Z_n^{(q-1)}(|\psi'\rangle)\big)^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), let $U_\pi$ permute the $N$ identical copies of $|\psi\rangle\langle\psi|$ according to a bijection $\pi : G \to G$. Conjugating by $U_\phi$ ($\phi \in \mathrm{Aut}(G)$) maps $\Sigma_{g_j}^{(j)} \mapsto \Sigma_{\phi(g_j)}^{(j)}$ without changing the trace. For a global translation by $h \in G$, $\bigotimes_{j=1}^q \Sigma_h^{(j)} = U_{x \mapsto x+h}$ fixes $|\psi\rangle^{\otimes N}$ identically, so multiplying on the right shifts every $g_j \mapsto g_j + h$ without changing $Z_n^{(q)}$.
+
+For (2), taking the complex conjugate of \eqref{eq:Znq_def} replaces each $\Sigma_{g_j}^{(j)}$ by $(\Sigma_{g_j}^{(j)})^\dagger = \Sigma_{-g_j}^{(j)}$, which equals $Z_n^{(q)}$ by (1) under $\phi(x) = -x \in \mathrm{Aut}(G)$.
+
+For (3), with $q \ge 3$ and gauge $g_1 = 0$, $g_j = e_{j-1}$ ($2 \le j \le q$), party $A_q$ contracts to $\langle\phi|\phi\rangle^N = 1$ independently of $g_q = e_{q-1}$, decoupling the $n$ hyperplanes $x_q \in \mathbb{Z}_n$ of $G = \mathbb{Z}_n^{q-2} \times \mathbb{Z}_n$ into $n$ independent copies of $Z_n^{(q-1)}(|\psi'\rangle)$.
+\end{proof}
+
+\begin{remark}[Signed vs.\ magnitude formulations of coarse-graining monotonicity]
+\label{rem:signed_vs_abs}
+When parties $A_{q-1}$ and $A_q$ are merged into $A_{q-1}A_q$, they receive the same shift $g_{q-1}$ and the coordinate $x_q$ decouples. Writing $Z_{\mathrm{f}} := Z_n^{(q)}(A_1:\dots:A_q)$ and $Z_{\mathrm{c}} := Z_n^{(q-1)}(A_1:\dots:A_{q-2}:A_{q-1}A_q)$, the conjecture of Gadde et al.~\cite[Eqs.~(1.13)--(1.15)]{Gadde2024} concerns the \emph{signed} replica inequality
+\begin{equation}
+\label{eq:psiCG_Z}
+  Z_{\mathrm{f}} \le Z_{\mathrm{c}}^n,
+\end{equation}
+which on the positive domain ($Z_{\mathrm{f}}, Z_{\mathrm{c}} > 0$) is equivalent to $S_n^{(q)} \ge S_n^{(q-1)}$ (and via purification is equivalent to $\rho\mathrm{CG}$ and $\rho\mathrm{PT}$). Outside the positive domain, the signed inequality \eqref{eq:psiCG_Z} and the absolute-value inequality $|Z_{\mathrm{f}}| \le Z_{\mathrm{c}}^n$ are inequivalent: for example, if $Z_{\mathrm{c}} = z < 0$ at odd $n = 5$, appending a product party and merging it back gives $Z_{\mathrm{f}} = z^5 = Z_{\mathrm{c}}^5 < 0$, which saturates \eqref{eq:psiCG_Z} while violating $|Z_{\mathrm{f}}| \le Z_{\mathrm{c}}^5$. Whenever the coarse-grained partition function is strictly positive (in particular, for every $n = 2$ state, every tripartite merge $Z_{\mathrm{c}} = \Tr\rho_{A_k}^n > 0$, and every global single-party coarse-graining), the magnitude bound $|Z_{\mathrm{f}}| \le Z_{\mathrm{c}}^n$ implies the signed bound \eqref{eq:psiCG_Z}, and the two coincide on the jointly positive domain $Z_{\mathrm{f}}, Z_{\mathrm{c}} > 0$.
+\end{remark}
+
+\section{Arbitrary-Party R\'enyi-2 Positivity, Monotonicity, and Deficit Structure}
+\label{sec:thm1}
+
+At R\'enyi index $n = 2$, every element of $G = \mathbb{Z}_2^{q-1}$ is an involution ($g = -g$). While the arbitrary-party edge-convexity of Gadde, Jain, and Kulkarni~\cite[Secs.~III--IV]{Gadde2024b} already implies positivity and the upper bound in \eqref{eq:renyi2_sandwich} via local-unitary twirling, extending the tripartite realignment of~\cite{PWW2022,Tasuki2026} to arbitrary $q \ge 3$ yields an explicit codimension-2 Gram factorization that proves the opposite coarse-graining monotonicity inequality $Z_2^{(q)} \le (Z_2^{(q-1)})^2$ together with the exact deficit and endpoint criteria.
+
+\begin{theorem}[Arbitrary-party R\'enyi-2 positivity, full lattice monotonicity, and exact deficit]
+\label{thm:renyi2}
+Let $q \ge 3$, let $|\psi\rangle \in \mathcal{H}_1 \otimes \dots \otimes \mathcal{H}_q$ be any normalized pure state, and let $r_j = \rank(\rho_{A_j})$.
+\begin{enumerate}
+  \item \textbf{Replica-boundary operator:} There exists a positive semidefinite operator $M_{\mathrm{cut}} = L^\dagger L \succeq 0$ on $\mathcal{H}_q^{\otimes 2^{q-3}} \otimes (\mathcal{H}_q^*)^{\otimes 2^{q-3}}$, with $\rank(M_{\mathrm{cut}}) \le \min(r_{q-1}, r_q)^{2^{q-2}}$, satisfying the exact trace identities
+  \begin{equation}
+  \label{eq:Mcut_traces}
+    \Tr(M_{\mathrm{cut}}) = Z_2^{(q-1)}(A_1 : \dots : A_{q-2} : A_{q-1}A_q), \qquad
+    \Tr(M_{\mathrm{cut}}^2) = Z_2^{(q)}(A_1 : \dots : A_q).
+  \end{equation}
+  \item \textbf{Universal strict positivity:} For every $q \ge 2$ and every normalized pure state $|\psi\rangle$, $Z_2^{(q)}(|\psi\rangle) > 0$.
+  \item \textbf{Exact entropic deficit and sharp universal bounds:} Setting $\sigma_{\mathrm{cut}} := M_{\mathrm{cut}} / \Tr(M_{\mathrm{cut}}) \succeq 0$ ($\Tr\sigma_{\mathrm{cut}} = 1$) and $r := \min(r_{q-1}, r_q)$, the merging deficit satisfies
+  \begin{equation}
+  \label{eq:renyi2_sandwich}
+  \begin{aligned}
+    0 &\le S_2^{(q)}(A_1 : \dots : A_q) - S_2^{(q-1)}(A_1 : \dots : A_{q-2} : A_{q-1}A_q) \\
+      &= \frac{1}{2^{q-2}} S_2(\sigma_{\mathrm{cut}}) \le \log r.
+  \end{aligned}
+  \end{equation}
+  For every $q \ge 3$, the lower endpoint $0$ is attained for every pair $(r_{q-1}, r_q) \ge (1, 1)$ whenever $d_1 \ge r_{q-1} r_q$, $d_{q-1} \ge r_{q-1}$, and $d_q \ge r_q$, and the upper endpoint $\log r$ is attained for every $r \ge 1$ whenever $d_{q-1}, d_q \ge r$ (e.g.\ when $r_{q-1} = r_q = r$). In particular, $\psi\mathrm{CG}$, $\rho\mathrm{CG}$, and $\rho\mathrm{PT}$ hold across the entire partition lattice $\Pi(q)$ at $n = 2$.
+  \item \textbf{Exact endpoint characterizations and $q = 4$ cluster-state separation:} Lower-bound equality $S_2^{(q)} = S_2^{(q-1)}$ holds if and only if $\rank(M_{\mathrm{cut}}) = 1$; upper-bound equality $S_2^{(q)} - S_2^{(q-1)} = \log r$ holds if and only if $\rank(M_{\mathrm{cut}}) = r^{2^{q-2}}$ and $\sigma_{\mathrm{cut}}$ is maximally mixed on its support. At $q = 4$, vanishing mutual information $I(C:D) = 0$ is not sufficient for lower-bound saturation: on the four-qubit linear cluster state $|C_4\rangle$ (graph $C$--$A$--$B$--$D$), $\rho_{CD} = \frac{1}{4} I_4 = \rho_C \otimes \rho_D$ ($I(C:D) = 0$), yet $M_{\mathrm{cut}}$ has exact nonzero spectrum $\{\frac{1}{32}, \frac{1}{32}\}$ ($\rank(M_{\mathrm{cut}}) = 2$), giving $Z_2^{(3)}(A:B:CD) = \frac{1}{16}$, $Z_2^{(4)}(A:B:C:D) = \frac{1}{512}$, and $S_2^{(4)} - S_2^{(3)} = \frac{1}{4}\log 2 > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix the uniform gauge $g_1 = 0$ and $g_j = e_{j-1}$ for $j = 2, \dots, q$ in $G = \mathbb{Z}_2^{q-1}$ (valid for every $q \ge 3$ by Lemma~\ref{lem:reality}(1)). Denote coordinates of $x \in G$ by $(z, x_{q-1}, x_q) \in \mathbb{Z}_2^{q-3} \times \mathbb{Z}_2 \times \mathbb{Z}_2$, where for $q = 3$ the group $\mathbb{Z}_2^0 = \{0\}$ is trivial and the index set $J_{\mathrm{int}} := \{2, \dots, q-2\}$ is empty. Set $N_0 := 2^{q-2}$ and $N_1 := 2^{q-3}$.
+
+\emph{Step 1: Codimension-1 slice $x_q \in \{0, 1\}$.}
+Partition $G$ into the two hyperplanes $H_0 = \{x_q = 0\}$ and $H_1 = \{x_q = 1\}$, each isomorphic to $\mathbb{Z}_2^{q-2}$ of cardinality $N_0$. Since $g_1 = 0$ and $g_2, \dots, g_{q-1}$ preserve $x_q$, all contractions of $A_1, \dots, A_{q-1}$ occur strictly within $H_0$ and strictly within $H_1$, while $A_q$ shifts $x_q \mapsto x_q \oplus 1$ between $H_0$ and $H_1$. Fix orthonormal bases of $\mathcal{H}_1, \dots, \mathcal{H}_q$ and write $\psi(a_1,\dots,a_q) := \langle a_1,\dots,a_q | \psi \rangle$. Define $H_{\mathrm{slice}} \in \End(\mathcal{H}_q^{\otimes N_0})$ indexed by $\mathbf{d} = (d_y)_{y \in H_0}$ and $\tilde{\mathbf{d}} = (\tilde d_y)_{y \in H_0}$:
+\begin{equation}
+\label{eq:Hslice_def}
+  (H_{\mathrm{slice}})_{\mathbf{d}, \tilde{\mathbf{d}}}
+  := \sum_{\{a_j^{(y)}\}} \prod_{y \in \mathbb{Z}_2^{q-2}}
+     \psi\!\big(a_1^{(y)}, (a_j^{(y)})_{j=2}^{q-1}, d_y\big)\,
+     \overline{\psi\!\big(a_1^{(y)}, (a_j^{(y \oplus g_j)})_{j=2}^{q-1}, \tilde d_y\big)}.
+\end{equation}
+Because every shift $g_j \in \mathbb{Z}_2^{q-2}$ ($2 \le j \le q-1$) is an involution ($g_j \oplus g_j = 0$), taking the complex conjugate of \eqref{eq:Hslice_def} and relabeling dummy summation variables $a_j^{(y)} \mapsto a_j^{(y \oplus g_j)}$ for $2 \le j \le q-1$ (holding $a_1^{(y)}$ fixed) yields $\overline{(H_{\mathrm{slice}})_{\mathbf{d}, \tilde{\mathbf{d}}}} = (H_{\mathrm{slice}})_{\tilde{\mathbf{d}}, \mathbf{d}}$. Thus $H_{\mathrm{slice}} = H_{\mathrm{slice}}^\dagger$ is Hermitian for arbitrary complex amplitudes. Contracting $A_q$ between $H_0$ and $H_1$ gives
+\begin{equation}
+\label{eq:Z2q_TrH2}
+  Z_2^{(q)}(A_1 : \dots : A_q)
+  = \sum_{\mathbf{d}, \tilde{\mathbf{d}}} (H_{\mathrm{slice}})_{\mathbf{d}, \tilde{\mathbf{d}}}\, (H_{\mathrm{slice}})_{\tilde{\mathbf{d}}, \mathbf{d}}
+  = \Tr(H_{\mathrm{slice}}^2) = \|H_{\mathrm{slice}}\|_F^2 = \sum_{\mathbf{d}, \tilde{\mathbf{d}}} \big|(H_{\mathrm{slice}})_{\mathbf{d}, \tilde{\mathbf{d}}}\big|^2.
+\end{equation}
+
+\emph{Step 2: Codimension-2 face split $x_{q-1} \in \{0, 1\}$ and conjugation-swap identity.}
+Split $H_0 = \mathbb{Z}_2^{q-2}$ into $F_0 = \{x_{q-1} = 0\}$ and $F_1 = \{x_{q-1} = 1\}$, each isomorphic to $\mathbb{Z}_2^{q-3}$ of size $N_1 = 2^{q-3}$. On $F_0$, party $A_1$ contracts within each copy and parties $A_j$ ($j \in J_{\mathrm{int}}$) contract internally within $F_0$, whereas $A_{q-1}$ and $A_q$ retain open ket and bra legs. Writing $\mathbf{c} = (c_z)_{z \in F_0}$, $\tilde{\mathbf{c}} = (\tilde c_z)_{z \in F_0}$ for $A_{q-1}$ and $\mathbf{d}_0 = (d_z)_{z \in F_0}$, $\tilde{\mathbf{d}}_0 = (\tilde d_z)_{z \in F_0}$ for $A_q$, define the face-$0$ matrix $L \in \Hom(\mathcal{H}_q^{\otimes N_1} \otimes (\mathcal{H}_q^*)^{\otimes N_1},\, \mathcal{H}_{q-1}^{\otimes N_1} \otimes (\mathcal{H}_{q-1}^*)^{\otimes N_1})$ by
+\begin{equation}
+\label{eq:L_def}
+  L_{(\mathbf{c}, \tilde{\mathbf{c}}),\, (\mathbf{d}_0, \tilde{\mathbf{d}}_0)}
+  := \sum_{\{a_1^{(z)}\},\, \{a_j^{(z)} : j \in J_{\mathrm{int}}\}} \prod_{z \in \mathbb{Z}_2^{q-3}}
+     \psi\!\big(a_1^{(z)}, (a_j^{(z)})_{j \in J_{\mathrm{int}}}, c_z, d_z\big)\,
+     \overline{\psi\!\big(a_1^{(z)}, (a_j^{(z \oplus g_j)})_{j \in J_{\mathrm{int}}}, \tilde c_z, \tilde d_z\big)}.
+\end{equation}
+At the base case $q = 3$, $J_{\mathrm{int}} = \emptyset$ and $N_1 = 1$, so \eqref{eq:L_def} reduces verbatim to
+\[
+  L_{(c,\tilde c),(d,\tilde d)} = \sum_a \psi(a, c, d)\,\overline{\psi(a, \tilde c, \tilde d)} = (\rho_{A_2 A_3})_{(c,d),(\tilde c,\tilde d)}.
+\]
+For every $q \ge 3$, conjugating \eqref{eq:L_def} and relabeling $a_j^{(z)} \mapsto a_j^{(z \oplus g_j)}$ for all $j \in J_{\mathrm{int}}$ yields
+\begin{equation}
+\label{eq:L_conjswap}
+  \overline{L_{(\mathbf{c}, \tilde{\mathbf{c}}),\, (\mathbf{d}_0, \tilde{\mathbf{d}}_0)}}
+  = L_{(\tilde{\mathbf{c}}, \mathbf{c}),\, (\tilde{\mathbf{d}}_0, \mathbf{d}_0)}.
+\end{equation}
+
+\emph{Step 3: Realignment $M_{\mathrm{cut}} = L^\dagger L$ and exact trace identities.}
+Contracting $A_{q-1}$ between $F_0$ and $F_1$ connects $\tilde{\mathbf{c}}$ of $F_0$ to the ket of $F_1$ and $\mathbf{c}$ of $F_0$ to the bra of $F_1$. Writing $\mathbf{d} = (\mathbf{d}_0, \mathbf{d}_1)$ and $\tilde{\mathbf{d}} = (\tilde{\mathbf{d}}_0, \tilde{\mathbf{d}}_1)$ and applying \eqref{eq:L_conjswap} to the $F_1$ factor gives
+\begin{align}
+  (H_{\mathrm{slice}})_{(\mathbf{d}_0, \mathbf{d}_1),\, (\tilde{\mathbf{d}}_0, \tilde{\mathbf{d}}_1)}
+  &= \sum_{\mathbf{c}, \tilde{\mathbf{c}}}
+     L_{(\mathbf{c}, \tilde{\mathbf{c}}),\, (\mathbf{d}_0, \tilde{\mathbf{d}}_0)}\,
+     L_{(\tilde{\mathbf{c}}, \mathbf{c}),\, (\mathbf{d}_1, \tilde{\mathbf{d}}_1)} \notag\\
+  &= \sum_{\mathbf{c}, \tilde{\mathbf{c}}}
+     \overline{L_{(\mathbf{c}, \tilde{\mathbf{c}}),\, (\tilde{\mathbf{d}}_1, \mathbf{d}_1)}}\,
+     L_{(\mathbf{c}, \tilde{\mathbf{c}}),\, (\mathbf{d}_0, \tilde{\mathbf{d}}_0)}.
+  \label{eq:H_as_LdagL}
+\end{align}
+Using the fixed orthonormal basis of $\mathcal{H}_q$ to identify $\mathcal{H}_q^* \cong \mathcal{H}_q$ so that both multi-indices $\alpha = (\tilde{\mathbf{d}}_1, \mathbf{d}_1)$ and $\beta = (\mathbf{d}_0, \tilde{\mathbf{d}}_0)$ range over the same index set $[d_q]^{2 N_1}$, define $M_{\mathrm{cut}} := L^\dagger L \succeq 0$. Equation~\eqref{eq:H_as_LdagL} reads $(M_{\mathrm{cut}})_{\alpha, \beta} = (H_{\mathrm{slice}})_{(\mathbf{d}_0, \mathbf{d}_1), (\tilde{\mathbf{d}}_0, \tilde{\mathbf{d}}_1)}$. Therefore:
+\begin{itemize}
+  \item Setting $\alpha = \beta$ identifies $\tilde{\mathbf{d}}_1 = \mathbf{d}_0$ and $\mathbf{d}_1 = \tilde{\mathbf{d}}_0$, contracting $A_q$ across $x_{q-1} \mapsto x_{q-1} \oplus 1$ identically to $A_{q-1}$ and merging $(A_{q-1}, A_q)$ into $A_{q-1}A_q$ on $H_0 = \mathbb{Z}_2^{q-2}$:
+  \[
+    \Tr(M_{\mathrm{cut}}) = \sum_{\mathbf{c}, \tilde{\mathbf{c}}, \mathbf{d}_0, \tilde{\mathbf{d}}_0} \big|L_{(\mathbf{c}, \tilde{\mathbf{c}}), (\mathbf{d}_0, \tilde{\mathbf{d}}_0)}\big|^2 = Z_2^{(q-1)}(A_1 : \dots : A_{q-2} : A_{q-1}A_q).
+  \]
+  \item Because $M_{\mathrm{cut}}$ is Hermitian and shares the exact multiset of entries with $H_{\mathrm{slice}}$, \eqref{eq:Z2q_TrH2} gives
+  \[
+    \Tr(M_{\mathrm{cut}}^2) = \|M_{\mathrm{cut}}\|_F^2 = \|H_{\mathrm{slice}}\|_F^2 = Z_2^{(q)}(A_1 : \dots : A_q).
+  \]
+\end{itemize}
+Restricting $\mathcal{H}_{q-1}, \mathcal{H}_q$ to $\supp(\rho_{A_{q-1}}), \supp(\rho_{A_q})$ leaves $Z_2^{(q)}, Z_2^{(q-1)}$ and the nonzero block of $L$ invariant while restricting $L$ to dimensions $r_{q-1}^{2 N_1} \times r_q^{2 N_1} = r_{q-1}^{2^{q-2}} \times r_q^{2^{q-2}}$, proving $\rank(M_{\mathrm{cut}}) = \rank(L) \le r^{2^{q-2}}$ and establishing (1).
+
+\emph{Step 4: Positivity, sharp bounds, endpoint criteria, and cluster-state separation.}
+Part (2) follows by induction on $q \ge 2$: at $q = 2$, $Z_2^{(2)} = \Tr(\rho_{A_1}^2) \ge 1/r_1 > 0$; for $q \ge 3$, $\Tr(M_{\mathrm{cut}}) = Z_2^{(q-1)} > 0$ with $M_{\mathrm{cut}} \succeq 0$ implies $M_{\mathrm{cut}} \ne 0$ and $Z_2^{(q)} = \Tr(M_{\mathrm{cut}}^2) > 0$.
+
+For (3) and the endpoint criteria of (4), let $p_1, \dots, p_R > 0$ be the positive eigenvalues of $\sigma_{\mathrm{cut}} = M_{\mathrm{cut}}/\Tr(M_{\mathrm{cut}})$, where $R = \rank(M_{\mathrm{cut}}) \le r^{2^{q-2}}$. Cauchy--Schwarz and non-negativity of cross-terms yield
+\[
+  r^{-2^{q-2}} \le \frac{1}{R} \le \sum_{i=1}^R p_i^2 = \Tr(\sigma_{\mathrm{cut}}^2) = \frac{Z_2^{(q)}}{(Z_2^{(q-1)})^2} \le \left(\sum_{i=1}^R p_i\right)^2 = 1.
+\]
+Applying $-\frac{1}{2^{q-2}}\log(\cdot)$ gives \eqref{eq:renyi2_sandwich}. Lower-bound equality $\sum p_i^2 = 1$ holds iff $2\sum_{i<j} p_i p_j = 0 \iff R = 1$. Upper-bound equality $\sum p_i^2 = r^{-2^{q-2}}$ holds iff BOTH $R = r^{2^{q-2}}$ and Cauchy--Schwarz is saturated ($p_1 = \dots = p_R = 1/R$, i.e.\ $\sigma_{\mathrm{cut}}$ is maximally mixed on its support). For any $q \ge 3$ and prescribed $(r_{q-1}, r_q) \ge (1, 1)$ with $d_1 \ge r_{q-1} r_q$, the star-product state
+\[
+  |\psi_{\mathrm{low}}\rangle := \Bigg(\frac{1}{\sqrt{r_{q-1}}}\sum_{i=0}^{r_{q-1}-1} |i\rangle_{A_{1,a}}|i\rangle_{A_{q-1}}\Bigg)
+  \otimes \Bigg(\frac{1}{\sqrt{r_q}}\sum_{j=0}^{r_q-1} |j\rangle_{A_{1,b}}|j\rangle_{A_q}\Bigg) \otimes |0\rangle^{\otimes(q-3)}
+\]
+has local ranks $(r_{q-1}, r_q)$ and attains $\Delta S_2 = 0$. For any $r \ge 1$, the maximally entangled pair $|\psi_{\mathrm{up}}\rangle := |0\rangle^{\otimes(q-2)} \otimes \frac{1}{\sqrt{r}}\sum_{c=0}^{r-1} |c\rangle_{A_{q-1}}|c\rangle_{A_q}$ has $r_{q-1} = r_q = r$, $M_{\mathrm{cut}} = r^{-2N_1} I_{r^{2N_1}}$, and attains $\Delta S_2 = \log r$. Full partition-lattice monotonicity follows by chaining two-party merges; $\rho\mathrm{CG}$ and $\rho\mathrm{PT}$ follow by purification equivalence.
+
+Finally, for the $q = 4$ separation in (4), consider the four-qubit linear cluster state on the path $C$--$A$--$B$--$D$ (whose R\'enyi-2 entropy $S_2^{(4)} = \frac{9}{4}\log 2$ for a locally equivalent graph state was computed in~\cite{Czech2026}):
+\[
+  |C_4\rangle := \frac{1}{4} \sum_{a,b,c,d \in \{0,1\}} (-1)^{ca + ab + bd} |a, b, c, d\rangle_{ABCD}.
+\]
+Tracing out $(A, B)$ gives $(\rho_{CD})_{cd, c'd'} = \frac{1}{16}\sum_{a,b} (-1)^{(c+c')a + (d+d')b} = \frac{1}{4}\delta_{c,c'}\delta_{d,d'}$, so $\rho_{CD} = \frac{1}{4} I_4 = \rho_C \otimes \rho_D$ and $I(C:D) = 0$. Using gauge freedom (Lemma~\ref{lem:reality}(1)) to swap $A$ and $B$ so that $B$ is unshifted, contracting $B$ within each copy yields
+\[
+  S_{a,a'; c,c'; d,d'} := \frac{1}{16} \sum_{b=0}^1 (-1)^{(a+a')b + (d+d')b + ca + c'a'} = \frac{1}{8}\,\delta_{a \oplus a',\, d \oplus d'}\, (-1)^{ca + c'a'}.
+\]
+Contracting $A$ between $z = 0$ and $z = 1$ in $F_0 = \mathbb{Z}_2$ gives
+\[
+  L_{(c_0,c_1,c_0',c_1'),\, (d_0,d_1,d_0',d_1')}
+  = \frac{1}{64} \sum_{a_0, a_1 \in \{0,1\}} \delta_{a_0 \oplus a_1,\, d_0 \oplus d_0'}\, \delta_{a_0 \oplus a_1,\, d_1 \oplus d_1'}\, (-1)^{(c_0 \oplus c_1') a_0 + (c_0' \oplus c_1) a_1}.
+\]
+Setting $\Delta := a_0 \oplus a_1 \in \{0, 1\}$, the sum vanishes unless $d_0 \oplus d_0' = d_1 \oplus d_1' = \Delta$ and $c_0 \oplus c_1' = c_0' \oplus c_1 =: \gamma \in \{0, 1\}$, where summing over $a_0$ yields $2(-1)^{\gamma \Delta}$. Since the amplitude $\frac{1}{32}(-1)^{\gamma\Delta}$ depends only on $(\gamma, \Delta)$ and not on the choice among the $4$ admissible row patterns per $\gamma$ or the $4$ admissible column patterns per $\Delta$, the matrix $L = \frac{1}{32}\sum_{\gamma,\Delta \in \{0,1\}} (-1)^{\gamma\Delta} u_\gamma v_\Delta^T$ is a sum of two row- and column-orthogonal rank-$1$ $\Delta$-blocks (with $\|u_\gamma\|^2 = \|v_\Delta\|^2 = 4$), each of squared Frobenius norm $8 \cdot 4 \cdot 32^{-2} = \frac{1}{32}$. Hence $M_{\mathrm{cut}} = L^\dagger L$ has exact nonzero spectrum $\{\frac{1}{32}, \frac{1}{32}\}$, $\rank(M_{\mathrm{cut}}) = 2$, $Z_2^{(3)}(A:B:CD) = \frac{1}{16}$, $Z_2^{(4)}(A:B:C:D) = \frac{1}{512}$, and $S_2^{(4)} - S_2^{(3)} = \frac{1}{4}\log 2 > 0$. (Moreover, the path graph $C$--$A$--$B$--$D$ is invariant under the symmetry $(A, C) \leftrightarrow (B, D)$, which swaps $A$-unshifted and $B$-unshifted gauges while simply transposing $L \mapsto L^T$; hence the uniform $A$-unshifted gauge yields the identical nonzero spectrum $\{\frac{1}{32}, \frac{1}{32}\}$.)
+\end{proof}
+
+Upper-bound attainment in \eqref{eq:renyi2_sandwich} for prescribed \emph{unequal} local ranks $(r_{q-1}, r_q)$ obeys a sharp arithmetic obstruction, which we characterize completely at $q = 3$.
+
+\begin{proposition}[Exact divisibility criterion for $q = 3$ upper-bound attainment]
+\label{prop:divisibility}
+Let $q = 3$, let $\mathcal{H}_1 \otimes \mathcal{H}_2 \otimes \mathcal{H}_3$ be finite-dimensional Hilbert spaces, and fix local ranks $r_2, r_3 \ge 1$ with $r_2 \le \dim\mathcal{H}_2$, $r_3 \le \dim\mathcal{H}_3$, and $r := \min(r_2, r_3) \le s := \max(r_2, r_3)$. There exists a tripartite pure state $|\psi\rangle \in \mathcal{H}_1 \otimes \mathcal{H}_2 \otimes \mathcal{H}_3$ with $\rank(\rho_{A_2}) = r_2$, $\rank(\rho_{A_3}) = r_3$, and exact upper-bound attainment
+\[
+  S_2^{(3)}(A_1 : A_2 : A_3) - S_2^{(2)}(A_1 : A_2 A_3) = \log r
+\]
+if and only if $r \mid s$ and $\dim \mathcal{H}_1 \ge s / r$. In particular, for $(r_2, r_3) = (2, 3)$, the upper bound $\log 2$ is never attained by any tripartite pure state.
+\end{proposition}
+
+\begin{proof}
+By symmetry assume $r_2 = r \le s = r_3$.
+
+($\Rightarrow$) Restrict to local supports $\mathbb{C}^r$ on $A_2$ and $\mathbb{C}^s$ on $A_3$. For each $i \in \{0, \dots, r-1\}$, let $X_i \in \mathbb{C}^{s \times d_1}$ have entries $(X_i)_{c, a} = \psi(a, i, c)$, so the $(i, j)$ block of $\rho_{A_2 A_3}$ is $R_{ij} = X_i X_j^\dagger \in M_s(\mathbb{C})$. In the uniform gauge $g_1 = 0$, the rows of $L \in \mathbb{C}^{r^2 \times s^2}$ are the vectorizations of $R_{ij}$ ($0 \le i, j < r$). By Theorem~\ref{thm:renyi2}(4), attainment of $\log r$ forces $L L^\dagger = \alpha I_{r^2}$ ($\alpha > 0$). Hence: (i) for $i \ne j$, $\Tr(R_{ii} R_{jj}) = (L L^\dagger)_{(i,i),(j,j)} = 0$, so the positive semidefinite blocks $R_{ii}$ have pairwise orthogonal supports in $\mathbb{C}^s$; (ii) setting $G_i := X_i^\dagger X_i \succeq 0$, equal diagonal entries of $L L^\dagger$ give $\Tr(G_i^2) = \|R_{ii}\|_F^2 = \alpha$ and $\Tr(G_i G_j) = \|R_{ij}\|_F^2 = \alpha$ for all $i, j$, whence $\|G_i - G_j\|_F^2 = \alpha + \alpha - 2\alpha = 0$. Thus all $G_i$ coincide with common rank $t := \rank(G_i) = \rank(R_{ii}) \ge 1$ satisfying $t \le \dim \mathcal{H}_1$. Since $\rho_{A_3} = \sum_{i=0}^{r-1} R_{ii}$ sums $r$ positive semidefinite blocks with pairwise orthogonal supports of dimension $t$, we conclude $s = \rank(\rho_{A_3}) = r t$, so $r \mid s$ and $\dim \mathcal{H}_1 \ge t = s / r$.
+
+($\Leftarrow$) Conversely, if $s = r t$ and $\dim \mathcal{H}_1 \ge t$, the normalized pure state
+\[
+  |\psi_{r, t}\rangle := \frac{1}{\sqrt{r t}} \sum_{i=0}^{r-1} \sum_{\alpha=0}^{t-1} |\alpha\rangle_{A_1} \otimes |i\rangle_{A_2} \otimes |i t + \alpha\rangle_{A_3}
+\]
+satisfies $\rank(\rho_{A_2}) = r$, $\rank(\rho_{A_3}) = rt = s$, $L L^\dagger = \frac{1}{r^2 t} I_{r^2}$, $Z_2^{(2)} = \frac{1}{t}$, $Z_2^{(3)} = \frac{1}{r^2 t^2}$, and $S_2^{(3)} - S_2^{(2)} = \log r$.
+\end{proof}
+
+\section{Arbitrary-Party Single-Party Contraction and Saturation}
+\label{sec:thm2}
+
+Generalizing the tripartite ($q = 3$) contraction and saturation theorems of~\cite{TrureTuring2026a,TrureTuring2026b} to all $q \ge 3$ and $n \ge 2$ shows that global single-party coarse-graining holds unconditionally even inside Jansma's non-monotone quadrant $(q \ge 4, n \ge 3)$, with exact saturation characterized by complete factorization of the complementary marginal.
+
+\begin{theorem}[Universal single-party contraction bound and exact saturation for all $q \ge 3, n \ge 2$]
+\label{thm:contraction}
+Let $q \ge 3$ and $n \ge 2$ be integers, let $|\psi\rangle \in \mathcal{H}_1 \otimes \dots \otimes \mathcal{H}_q$ be any normalized pure state, and fix any party $k \in \{1,\dots,q\}$. Let $|\psi\rangle = \sum_{a=1}^{r_k} \sqrt{\lambda_a}\, |a\rangle_{A_k} \otimes (V|a\rangle)_{A_{\setminus k}}$ be its Schmidt decomposition across $A_k \mid A_{\setminus k}$, where $\lambda_1, \dots, \lambda_{r_k} > 0$ are the positive eigenvalues of $\rho_{A_k}$ and $V : \mathbb{C}^{r_k} \hookrightarrow \mathcal{H}_{\setminus k}$ is an isometry ($V^\dagger V = I_{r_k}$). Set $M := n^{q-2}$.
+\begin{enumerate}
+  \item \textbf{Exact contraction representation:} Letting $\Lambda := \diag(\lambda_1,\dots,\lambda_{r_k})^{\otimes M} \succ 0$ and $W := (V^\dagger)^{\otimes M} T_{\setminus k} V^{\otimes M} \in \End((\mathbb{C}^{r_k})^{\otimes M})$, where $T_{\setminus k}$ is the unitary replica shift on $\mathcal{H}_{\setminus k}^{\otimes M}$ holding one party in $A_{\setminus k}$ unshifted and shifting the remaining $q-2$ parties along the standard basis of $\mathbb{Z}_n^{q-2}$, one has
+  \begin{equation}
+  \label{eq:contraction_id}
+    Z_n^{(q)}(A_1 : \dots : A_q) = \Tr\!\big((\Lambda W)^n\big), \qquad \|W\|_{\mathrm{op}} \le 1.
+  \end{equation}
+  \item \textbf{Unconditional magnitude bound:} Without assuming positivity of $Z_n^{(q)}$,
+  \begin{equation}
+  \label{eq:global_bound}
+    \big|Z_n^{(q)}(A_1 : \dots : A_q)\big| \le \big(\Tr(\rho_{A_k}^n)\big)^{n^{q-2}}.
+  \end{equation}
+  In particular, the signed inequality $Z_n^{(q)} \le (\Tr\rho_{A_k}^n)^{n^{q-2}}$ holds unconditionally, and on the positive domain $Z_n^{(q)} > 0$ one has $S_n^{(q)}(A_1 : \dots : A_q) \ge \max_{1 \le k \le q} S_n(A_k)$. At $q = 3$, \eqref{eq:global_bound} recovers the tripartite bound $|Z_n^{(3)}(A:B:C)| \le \min\{(\Tr\rho_A^n)^n, (\Tr\rho_B^n)^n, (\Tr\rho_C^n)^n\}$ of~\cite{TrureTuring2026a}.
+  \item \textbf{Exact complete-factorization saturation theorem:} For any fixed party $k \in \{1,\dots,q\}$, equality holds in \eqref{eq:global_bound}, i.e.\ $|Z_n^{(q)}(A_1:\dots:A_q)| = (\Tr\rho_{A_k}^n)^{n^{q-2}}$, if and only if
+  \begin{equation}
+  \label{eq:factorization_iff}
+    \rho_{A_{\setminus k}} = \bigotimes_{j \ne k} \rho_{A_j}.
+  \end{equation}
+  When \eqref{eq:factorization_iff} holds, $Z_n^{(q)} = +(\Tr\rho_{A_k}^n)^{n^{q-2}} > 0$ strictly, so the negative boundary $-(\Tr\rho_{A_k}^n)^{n^{q-2}}$ is never attained. At $q = 3$, merging a fixed pair $(A_a, A_b)$ saturates $\psi\mathrm{CG}$ if and only if $I(A_a : A_b) = 0$ (recovering~\cite{TrureTuring2026b} and settling~\cite[Sec.~1.2]{Gadde2024} for all $n \ge 2$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By symmetry (Lemma~\ref{lem:reality}(1)), set $k = 1$ and choose the gauge $g_2 = 0$, $g_1 = e_1$, and $g_j = e_{j-1}$ ($3 \le j \le q$) in $G = \mathbb{Z}_n^{q-1}$, writing coordinates $x = (x_1, y) \in \mathbb{Z}_n \times \mathbb{Z}_n^{q-2}$ with standard basis $e_2, \dots, e_{q-1}$ on the surviving hyperplane factor $\mathbb{Z}_n^{q-2}$.
+
+\emph{Proof of (1).}
+Slice $G$ along $x_1 \in \mathbb{Z}_n$ into $n$ hyperplanes $H_{x_1} \cong \mathbb{Z}_n^{q-2}$ of cardinality $M = n^{q-2}$. Within each hyperplane $H_{x_1}$, party $A_2$ is unshifted and parties $A_3, \dots, A_q$ act via the unitary shift $T_{\setminus 1} := I_{A_2}^{\otimes M} \otimes \bigotimes_{j=3}^q \Sigma_{e_{j-1}}^{(j)} \in \mathrm{U}(\mathcal{H}_{\setminus 1}^{\otimes M})$, while $A_1$ shifts cyclically across hyperplanes ($x_1 \mapsto x_1 + 1$). Substituting $|\psi\rangle = \sum_{a=1}^{r_1} \sqrt{\lambda_a}\, |a\rangle_{A_1} \otimes (V|a\rangle)_{A_{\setminus 1}}$ into all $n M$ copies and contracting internal $A_{\setminus 1}$ legs inside a hyperplane yields the transfer operator $\Lambda^{1/2} (V^\dagger)^{\otimes M} T_{\setminus 1} V^{\otimes M} \Lambda^{1/2} = \Lambda^{1/2} W \Lambda^{1/2}$. Contracting $A_1$ cyclically across $x_1 = 0, \dots, n-1$ gives $Z_n^{(q)} = \Tr((\Lambda^{1/2} W \Lambda^{1/2})^n) = \Tr((\Lambda W)^n)$ (reversing orientation transposes $\Lambda W$ and leaves the trace unchanged). Since $V^{\otimes M}$ is an isometry and $T_{\setminus 1}$ is unitary, $\|W\|_{\mathrm{op}} \le 1$.
+
+\emph{Proof of (2).}
+Let $\mu_1, \dots, \mu_D$ and $s_1 \ge \dots \ge s_D \ge 0$ ($D = r_1^M$) be the eigenvalues and singular values of $\Lambda W$, and let $\sigma_1 \ge \dots \ge \sigma_D > 0$ be the eigenvalues of $\Lambda \succ 0$. Since $\Lambda W W^\dagger \Lambda \preceq \Lambda^2$, Courant--Fischer gives $s_i(\Lambda W) \le \sigma_i$ for every $i$. Combining this with Weyl's power inequality (Lemma~\ref{lem:weyl_equality} in Appendix~\ref{app:matrix}) yields
+\begin{equation}
+\label{eq:weyl_chain}
+  \big|Z_n^{(q)}\big|
+  = \left|\sum_{i=1}^D \mu_i^n\right|
+  \le \sum_{i=1}^D |\mu_i|^n
+  \le \sum_{i=1}^D s_i(\Lambda W)^n
+  \le \sum_{i=1}^D \sigma_i^n
+  = \Tr(\Lambda^n)
+  = \big(\Tr(\rho_{A_1}^n)\big)^M.
+\end{equation}
+
+\emph{Proof of (3).}
+($\Rightarrow$) Suppose equality holds throughout \eqref{eq:weyl_chain}.
+\begin{enumerate}
+  \item \emph{$W$ is unitary.} Since $0 \le s_i(\Lambda W) \le \sigma_i$ and $\sum s_i(\Lambda W)^n = \sum \sigma_i^n$ ($n \ge 2$), strict monotonicity of $t \mapsto t^n$ forces $s_i(\Lambda W) = \sigma_i$ for all $i$. Squaring and summing gives $\Tr(\Lambda^2(I - W W^\dagger)) = 0$; since $\Lambda^2 \succ 0$ and $I - W W^\dagger \succeq 0$, we obtain $W W^\dagger = I$, so $W$ is unitary.
+  \item \emph{$\Lambda W$ is normal and $[\Lambda, W] = 0$.} Equality $\sum |\mu_i|^n = \sum s_i(\Lambda W)^n$ implies by Lemma~\ref{lem:weyl_equality} that $\Lambda W$ is normal. Unitarity of $W$ gives $\Lambda^2 = (\Lambda W)(\Lambda W)^\dagger = (\Lambda W)^\dagger(\Lambda W) = W^\dagger \Lambda^2 W$, so $[W, \Lambda^2] = 0$ and hence $[W, \Lambda] = 0$ by uniqueness of the positive square root.
+  \item \emph{Shift invariance of $\rho_{A_{\setminus 1}}^{\otimes M}$.} Let $P_{\mathcal{S}} := V V^\dagger$ project onto $\mathcal{S} := \operatorname{ran}(V) = \supp(\rho_{A_{\setminus 1}})$. For every $u \in (\mathbb{C}^{r_1})^{\otimes M}$, $\|P_{\mathcal{S}}^{\otimes M} T_{\setminus 1} V^{\otimes M} u\| = \|W u\| = \|u\| = \|T_{\setminus 1} V^{\otimes M} u\|$, so $T_{\setminus 1} P_{\mathcal{S}}^{\otimes M} = P_{\mathcal{S}}^{\otimes M} T_{\setminus 1}$. Writing $\rho_{A_{\setminus 1}}^{\otimes M} = V^{\otimes M}\Lambda(V^\dagger)^{\otimes M}$ and using $W\Lambda W^\dagger = \Lambda$, we obtain
+  \begin{equation}
+  \label{eq:rho_shift_invariance}
+    T_{\setminus 1}\, \rho_{A_{\setminus 1}}^{\otimes M}\, T_{\setminus 1}^\dagger
+    = P_{\mathcal{S}}^{\otimes M} T_{\setminus 1} V^{\otimes M} \Lambda (V^\dagger)^{\otimes M} T_{\setminus 1}^\dagger P_{\mathcal{S}}^{\otimes M}
+    = V^{\otimes M} W \Lambda W^\dagger (V^\dagger)^{\otimes M}
+    = \rho_{A_{\setminus 1}}^{\otimes M}.
+  \end{equation}
+  \item \emph{Partial trace to the origin copy.} Trace out all $M - 1$ copies in $\mathbb{Z}_n^{q-2} \setminus \{\mathbf{0}\}$ from \eqref{eq:rho_shift_invariance}. On the right-hand side we obtain $\rho_{A_{\setminus 1}}$. On the left-hand side, by \eqref{eq:shift_def}, subsystem $A_2$ at copy $\mathbf{0}$ comes from copy $\mathbf{0}$, while each subsystem $A_j$ ($3 \le j \le q$) at copy $\mathbf{0}$ comes from copy $-e_{j-1} \in \mathbb{Z}_n^{q-2}$. Because $n \ge 2$, the $q - 1$ elements $\mathbf{0}, -e_2, \dots, -e_{q-1} \in \mathbb{Z}_n^{q-2}$ are pairwise distinct, so the $q - 1$ subsystems residing at copy $\mathbf{0}$ originate from $q - 1$ independent tensor factors of $\rho_{A_{\setminus 1}}^{\otimes M}$. Tracing out all other copies and subsystems yields $\rho_{A_{\setminus 1}} = \rho_{A_2} \otimes \dots \otimes \rho_{A_q}$.
+\end{enumerate}
+
+($\Leftarrow$) Conversely, assume $\rho_{A_{\setminus 1}} = \bigotimes_{j=2}^q \rho_{A_j}$. Choosing minimal purifications $|\phi_j\rangle \in \mathcal{K}_j \otimes \mathcal{H}_j$ of $\rho_{A_j}$, uniqueness of purifications up to local isometry yields $|\psi\rangle = (U_1 \otimes I_{\setminus 1}) \bigotimes_{j=2}^q |\phi_j\rangle$. By local-isometry invariance and tensor-product multiplicativity across independent bipartite pairs,
+\begin{align*}
+  Z_n^{(q)}(A_1 : \dots : A_q)
+  &= \prod_{j=2}^q \big(Z_n^{(2)}(\mathcal{K}_j : A_j)\big)^{n^{q-2}}
+   = \prod_{j=2}^q \big(\Tr(\rho_{A_j}^n)\big)^{n^{q-2}} \\
+  &= \big(\Tr(\rho_{A_{\setminus 1}}^n)\big)^{n^{q-2}}
+   = \big(\Tr(\rho_{A_1}^n)\big)^{n^{q-2}} > 0.
+\end{align*}
+At $q = 3$, $\rho_{BC} = \rho_B \otimes \rho_C \iff I(B:C) = 0$ by Klein's inequality.
+\end{proof}
+
+\begin{remark}[Universal $\mathrm{GHZ}_q$ strict deficit]
+For $|\mathrm{GHZ}_q\rangle = \frac{1}{\sqrt{2}}(|0\rangle^{\otimes q} + |1\rangle^{\otimes q})$, connectivity of $\mathbb{Z}_n^{q-1}$ forces $Z_n^{(q)}(|\mathrm{GHZ}_q\rangle) = 2^{1 - n^{q-1}}$, while $(\Tr\rho_{A_1}^n)^{n^{q-2}} = 2^{(1-n)n^{q-2}}$. Since $(n-1)n^{q-2} < n^{q-1} - 1$ for every $q \ge 3$ and $n \ge 2$, $|\mathrm{GHZ}_q\rangle$ exhibits a universal strict deficit $S_n^{(q)} - S_n(A_1) = \frac{1 - n^{2-q}}{n-1}\log 2 > 0$.
+\end{remark}
+
+\section{\texorpdfstring{$SU(3)$}{SU(3)} Mechanism, Group-Algebra Loop Polynomials, and Non-Positivity}
+\label{sec:thm3}
+
+For any integer $d \ge 2$, let $|\psi_{\mathrm{asym}}^{(d)}\rangle$ purify the antisymmetric Werner state on $\mathbb{C}^d \otimes \mathbb{C}^d$:
+\begin{equation}
+\label{eq:psi_asym_d}
+  |\psi_{\mathrm{asym}}^{(d)}\rangle := \frac{1}{\sqrt{d(d-1)}} \sum_{1 \le i < j \le d} \big(|i, j\rangle - |j, i\rangle\big)_{AB} \otimes |\{i, j\}\rangle_C,
+  \qquad \rho_{AB}^{(d)} = \frac{1}{d(d-1)} (I_{d^2} - \mathrm{SWAP}).
+\end{equation}
+At $d = 3$, $|\psi_{\mathrm{asym}}^{(3)}\rangle$ is locally unitarily equivalent to the $SU(3)$-invariant three-qutrit state $|\psi_{\mathrm{asym}}\rangle = \frac{1}{\sqrt{6}} \sum_{i,j,k=1}^3 \varepsilon_{ijk} |i, j, k\rangle_{ABC}$, on which $Z_4^{(3)} < 0$ and $Z_3^{(3)} = 0$ were reported in~\cite{TrureTuring2026c,Tasuki2026}. The following theorem establishes the $SU(3) \times \mathbb{Z}_3$ spectral mechanism behind $Z_3^{(3)} = 0$, derives the $\mathbb{Z}[S_n]$ group-algebra expansion for $P_n(d)$, and exhibits computer-assisted exact integer negative witnesses through $n = 9$.
+
+\begin{theorem}[$SU(3)$ mechanism, {$\mathbb{Z}[S_n]$} loop polynomials, and negative witnesses for $n \le 9$]
+\label{thm:nonpositivity}
+For every integer $n \ge 2$ and $d \ge 2$, define $P_n(d) := (d(d-1))^{n^2} Z_n^{(3)}(|\psi_{\mathrm{asym}}^{(d)}\rangle)$.
+\begin{enumerate}
+  \item \textbf{Loop polynomial, transfer matrix, and $\mathbb{Z}[S_n]$ group-algebra expansion:}
+  \begin{equation}
+  \label{eq:Pn_loop}
+    P_n(d) = \sum_{S \subseteq \mathbb{Z}_n^2} (-1)^{|S|}\, d^{\cyc(\sigma_S)} = \Tr(T_n^n)
+    = \sum_{k=0}^n \binom{n}{k} \sum_{\pi \in S_n} \big([\pi] B^k\big)\, d^{\,n - k + \cyc(\pi)} \in \mathbb{Z}[d],
+  \end{equation}
+  where $\sigma_S \in S_{2n^2}$ is the permutation on the $2n^2$ directed $(A, B)$-ports $\{(t, x, y) : t \in \{A, B\},\allowbreak\ (x, y) \in \mathbb{Z}_n^2\}$ obtained by applying the local species swap $A \leftrightarrow B$ at each site $(x, y) \in S$ followed by the lattice step $(A, x, y) \mapsto (A, x+1, y)$ and $(B, x, y) \mapsto (B, x, y+1)$, and $T_n = d I + B$ acts on $(\mathbb{C}^d)^{\otimes n}$ via $B := \sum_{\emptyset \ne S \subseteq \{0,\dots,n-1\}} (-1)^{|S|} C_S \in \mathbb{Z}[S_n]$, where for $S = \{y_1 < \dots < y_k\}$ the cycle operator $C_S$ sends $|a_0, \dots, a_{n-1}\rangle$ to the product vector whose site-$y_m$ index receives $a_{y_{m+1}}$ ($m \in \mathbb{Z}_k$, leaving sites outside $S$ fixed). Equivalently,
+  \begin{equation}
+  \label{eq:Tn_def}
+    (T_n)_{\mathbf{a}, \mathbf{a}'} = \Tr\!\big(K(a_0, a'_0) K(a_1, a'_1) \cdots K(a_{n-1}, a'_{n-1})\big),
+  \end{equation}
+  with $K(a, a')_{b, b'} := \delta_{a,a'}\delta_{b,b'} - \delta_{a,b'}\delta_{b,a'}$.
+  \item \textbf{$SU(3) \times \mathbb{Z}_3$ diagonalization of $T_3$:} At $d = 3, n = 3$, $T_3$ commutes with the diagonal $SU(3)$ action and the cyclic shift $C |a_0 a_1 a_2\rangle = |a_1 a_2 a_0\rangle$. On $(\mathbb{C}^3)^{\otimes 3} \cong \mathbf{10} \oplus \mathbf{8}_+ \oplus \mathbf{8}_- \oplus \mathbf{1}$ (with $C|_{\mathbf{8}_\pm} = \omega^{\pm 1} = e^{\pm 2\pi i/3}$),
+  \begin{equation}
+  \label{eq:T3_spec}
+    \lambda_{\mathbf{10}} = 2,\qquad \lambda_{\mathbf{1}} = -4,\qquad \lambda_{\mathbf{8}_+} = e^{-i\pi/3},\qquad \lambda_{\mathbf{8}_-} = e^{+i\pi/3},
+  \end{equation}
+  giving $\Tr(T_3) = 24$, $\Tr(T_3^2) = 48$, and $P_3(3) = \Tr(T_3^3) = 80 - 64 - 16 = 0$.
+  \item \textbf{Exact loop polynomials and computer-assisted negative witnesses for $n \in \{4, \dots, 9\}$:}
+  \begin{align}
+    P_2(d) &= d^4 - 4d^3 + 7d^2 - 4d = d(d-1)(d^2 - 3d + 4), \label{eq:P2_exact}\\
+    P_3(d) &= d^6 - 9d^5 + 45d^4 - 139d^3 + 210d^2 - 108d = d(d-1)(d-3)(d^3 - 5d^2 + 22d - 36), \label{eq:P3_exact}\\
+    P_4(d) &= d^8 - 16d^7 + 156d^6 - 1152d^5 + 6187d^4 - 18800d^3 + 26424d^2 - 12800d. \label{eq:P4_exact}
+  \end{align}
+  In particular, $P_2(d) > 0$ for all $d \ge 2$, and $d = 3$ is the unique root of $P_3(d)$ in $\mathbb{Z}_{\ge 2}$. Exact computer-assisted integer evaluation of \eqref{eq:Pn_loop}--\eqref{eq:Tn_def} yields:
+  \begin{align}
+    P_4(3) &= -1680 < 0, & Z_4^{(3)}(|\psi_{\mathrm{asym}}^{(3)}\rangle) &= -\frac{35}{58773123072} < 0, \label{eq:Z4_neg}\\
+    P_5(3) &= -21264 < 0, & Z_5^{(3)}(|\psi_{\mathrm{asym}}^{(3)}\rangle) &= -\frac{443}{592297667290202112} < 0, \label{eq:Z5_neg}\\
+    P_6(3) &= 2\,533\,680 > 0, & P_6(5) &= -9\,852\,936\,560 < 0, \label{eq:P6_vals}\\
+    P_7(3) &= 373\,932\,096 > 0, & P_7(4) &= -78\,439\,540\,608 < 0, \label{eq:P7_vals}\\
+    P_8(3) &= 5\,175\,875\,808 > 0, & P_8(7) &= -4\,365\,479\,508\,954\,400\,704 < 0, \label{eq:P8_vals}\\
+    P_9(3) &= -73\,318\,696\,624\,368 < 0, & Z_9^{(3)}(|\psi_{\mathrm{asym}}^{(3)}\rangle) &= -\frac{73\,318\,696\,624\,368}{6^{81}} < 0. \label{eq:P9_vals}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of (1).}
+Holding party $C$ unshifted traces out $C$ within each of the $n^2$ copies $(x, y) \in \mathbb{Z}_n^2$, giving $P_n(d) = \Tr((I - \mathrm{SWAP})^{\otimes n^2} \Sigma_{(1,0)}^{(A)} \Sigma_{(0,1)}^{(B)})$. Expanding over $S \subseteq \mathbb{Z}_n^2$ yields the first equality in \eqref{eq:Pn_loop}. Writing $\langle a,b|I-\mathrm{SWAP}|a',b'\rangle = K(a,a')_{b,b'}$ with $K(a,a) = I_d - |a\rangle\langle a|$ and $K(a,a') = -|a'\rangle\langle a|$ ($a \ne a'$), summing over $B$ along row $x$ with periodic shift along $y$ yields the row transfer matrix $(T_n)_{\mathbf{a},\mathbf{a}'}$ of \eqref{eq:Tn_def} (up to $y \mapsto -y$, which transposes $T_n$ and preserves $\spec(T_n)$ and $\Tr(T_n^n)$), so $P_n(d) = \Tr(T_n^n)$. Expanding the trace \eqref{eq:Tn_def} over subsets $S \subseteq \{0,\dots,n-1\}$ where the $-|a'_y\rangle\langle a_y|$ term of $K(a_y, a'_y) = \delta_{a_y, a'_y} I_d - |a'_y\rangle\langle a_y|$ is selected: for $S = \emptyset$, the trace evaluates to $\Tr(I_d) \prod_y \delta_{a_y, a'_y} = (d I)_{\mathbf{a}, \mathbf{a}'}$; for $S = \{y_1 < \dots < y_k\} \ne \emptyset$, the ordered matrix product contributes $(-1)^{|S|} \big(\prod_{y \notin S} \delta_{a_y, a'_y}\big) \Tr\!\big(\prod_{m=1}^k |a'_{y_m}\rangle\langle a_{y_m}|\big) = (-1)^{|S|} \big(\prod_{y \notin S} \delta_{a_y, a'_y}\big) \prod_{m=1}^k \delta_{a_{y_m}, a'_{y_{m+1}}} = (-1)^{|S|} \langle \mathbf{a} | C_S | \mathbf{a}' \rangle$. Hence $T_n = d I + B$ holds entrywise in the permutation representation of $\mathbb{Z}[S_n]$ on $(\mathbb{C}^d)^{\otimes n}$. Expanding $(d I + B)^n = \sum_{k=0}^n \binom{n}{k} d^{n-k} B^k$ and using $\Tr_{(\mathbb{C}^d)^{\otimes n}}(\pi) = d^{\cyc(\pi)}$ yields the third equality in \eqref{eq:Pn_loop}.
+
+\emph{Proof of (2).}
+Set $d = 3, n = 3$. Since $(U \otimes U)(I - \mathrm{SWAP})(U^\dagger \otimes U^\dagger) = I - \mathrm{SWAP}$ for all $U \in SU(3)$, $T_3$ commutes with $U^{\otimes 3}$ and with $C |a_0 a_1 a_2\rangle = |a_1 a_2 a_0\rangle$. Under $SU(3) \times \mathbb{Z}_3$, $(\mathbb{C}^3)^{\otimes 3} \cong \mathbf{10} \oplus \mathbf{8}_+ \oplus \mathbf{8}_- \oplus \mathbf{1}$ into four pairwise non-isomorphic irreps; by Schur's Lemma $T_3$ acts as a scalar on each:
+\begin{itemize}
+  \item \emph{Sector $\mathbf{10}$ ($|000\rangle$):} If $a'_y \ne 0$, then $K(0, a'_y) = -|a'_y\rangle\langle 0|$ has bra factor $\langle 0|$, annihilated on the right both by $K(0,0) = \diag(0,1,1)$ and by every $K(0, a'') = -|a''\rangle\langle 0|$ ($a'' \ne 0$). Thus $(T_3)_{(0,0,0),\mathbf{a}'} = 0$ unless $\mathbf{a}' = (0,0,0)$, where $\Tr(K(0,0)^3) = 2$, giving $\lambda_{\mathbf{10}} = 2$.
+  \item \emph{Sector $\mathbf{1}$ ($|\varepsilon\rangle = \sum_{\pi \in S_3} \sgn(\pi) |\pi(0)\pi(1)\pi(2)\rangle$):} Evaluating
+  \[
+    \langle 012 | T_3 | \varepsilon \rangle = \sum_{\pi \in S_3} \sgn(\pi)\, \Tr\!\big(K(0, \pi(0)) K(1, \pi(1)) K(2, \pi(2))\big)
+  \]
+  term by term: $\pi = (0,1,2)$ gives $0$; each of the three transpositions ($\sgn = -1$) gives $+1$ inside the trace (for instance, $\Tr(K(0,1)K(1,0)K(2,2)) = 1$), contributing $-3$ in total; $\pi = (1,2,0)$ vanishes because $\langle 0|2\rangle = 0$; and $\pi = (2,0,1)$ gives $(-1)^3 \langle 0|0\rangle\langle 1|1\rangle\langle 2|2\rangle = -1$. Summing gives $\lambda_{\mathbf{1}} = -4$.
+  \item \emph{Sectors $\mathbf{8}_\pm$ ($|v_\pm\rangle = |001\rangle + \omega^{\mp 1}|010\rangle + \omega^{\mp 2}|100\rangle$, with $C|v_\pm\rangle = \omega^{\pm 1}|v_\pm\rangle$):} Computing $\langle 001 | T_3 | v_\pm \rangle$:
+  \begin{align*}
+    (T_3)_{(0,0,1),(0,0,1)} &= \Tr(K(0,0)^2 K(1,1)) = 1, &
+    (T_3)_{(0,0,1),(0,1,0)} &= \Tr(\diag(0,1,1)|1\rangle\langle 1|) = 1,
+  \end{align*}
+  and $(T_3)_{(0,0,1),(1,0,0)} = \langle 0|\diag(0,1,1)|0\rangle = 0$. Hence $\lambda_{\mathbf{8}_+} = 1 + \omega^{-1} = e^{-i\pi/3}$ and $\lambda_{\mathbf{8}_-} = 1 + \omega = e^{+i\pi/3}$.
+\end{itemize}
+Since $(e^{\pm i\pi/3})^3 = -1$, $\Tr(T_3^3) = 10\cdot 8 + 1\cdot(-64) + 16\cdot(-1) = 0$ (and $\Tr(T_3) = 24$, $\Tr(T_3^2) = 48$, with minimal polynomial $(T_3 - 2I)(T_3 + 4I)(T_3^2 - T_3 + I) = 0$).
+
+\emph{Proof of (3).}
+Exact computer-assisted subset enumeration ($16, 512, 65536$ subsets of $\mathbb{Z}_n^2$), exact $\mathbb{Z}[S_n]$ orbit-compressed evaluation of \eqref{eq:Pn_loop} through $n = 8$, and exact $S_3$-weight-block, $\mathbb{Z}_9$-orbit transfer-matrix evaluation of $\Tr(T_9^9)$ (certified in \texttt{scripts/verify\_zero\_float.py}) yield \eqref{eq:P2_exact}--\eqref{eq:P9_vals}, with $P_2(3)$--$P_6(3)$ additionally cross-checked by direct integer matrix powers $\Tr(T_n^n)$. Since $d^2 - 3d + 4 = (d - 2)^2 + d > 0$ for $d \ge 2$, $P_2(d) > 0$ for all $d \ge 2$. In \eqref{eq:P3_exact}, $d^3 - 5d^2 + 22d - 36$ equals $-4$ at $d = 2$ (giving $P_3(2) = 8 > 0$) and $(d - 4)(d^2 - d + 18) + 36 \ge 36 > 0$ for $d \ge 4$, proving analytically that $d = 3$ is the unique root of $P_3(d)$ in $\mathbb{Z}_{\ge 2}$.
+\end{proof}
+
+\begin{corollary}[All-$q$ failure of universal strict positivity for $3 \le n \le 9$]
+\label{cor:nonpos_allq}
+For every $q \ge 3$:
+\begin{enumerate}
+  \item \textbf{Existence of strictly negative pure-state witnesses for all $q \ge 3$ at odd $n \in \{5, 7, 9\}$:} Since $5^{q-3}$, $7^{q-3}$, and $9^{q-3}$ are odd, Lemma~\ref{lem:reality}(3) preserves strict negativity of \eqref{eq:Z5_neg}, \eqref{eq:P7_vals}, and \eqref{eq:P9_vals}:
+  \[
+    Z_n^{(q)}\big(|\psi_{\mathrm{asym}}^{(d_n)}\rangle \otimes |0\rangle^{\otimes(q-3)}\big) < 0
+    \qquad \text{for } (n, d_n) \in \{(5, 3),\, (7, 4),\, (9, 3)\}.
+  \]
+  \item \textbf{Existence of exact zero witnesses for every $q \ge 3$ and every $n \in \{3, \dots, 9\}$:} For $n = 3$, $Z_3^{(q)}(|\psi_{\mathrm{asym}}^{(3)}\rangle \otimes |0\rangle^{\otimes(q-3)}) = 0$. For each $n \in \{4, 5, 6, 7, 8, 9\}$, choose $d \in \{3, 3, 5, 4, 7, 3\}$ respectively so that $Z_n^{(3)}(|\psi_{\mathrm{asym}}^{(d)}\rangle) < 0$. Choose the product vector $|\phi_0\rangle := |1, 1\rangle_{AB} \otimes |\{1, 2\}\rangle_C$, which is orthogonal to $|\psi_{\mathrm{asym}}^{(d)}\rangle$ (since $|\psi_{\mathrm{asym}}^{(d)}\rangle$ has no $i = j$ terms). The continuous normalized family $|\psi(t)\rangle := \cos t\, |\phi_0\rangle + \sin t\, |\psi_{\mathrm{asym}}^{(d)}\rangle$ satisfies $Z_n^{(3)}(|\psi(0)\rangle) = 1 > 0$ and $Z_n^{(3)}(|\psi(\pi/2)\rangle) < 0$. By reality (Lemma~\ref{lem:reality}(2)) and the Intermediate Value Theorem, there exists $t_* \in (0, \pi/2)$ with $Z_n^{(3)}(|\psi(t_*)\rangle) = 0$; appending $q - 3$ product ancillas via Lemma~\ref{lem:reality}(3) yields
+  \[
+    Z_n^{(q)}\big(|\psi(t_*)\rangle \otimes |0\rangle^{\otimes(q-3)}\big) = 0^{n^{q-3}} = 0.
+  \]
+\end{enumerate}
+Thus universal strict positivity ($Z_n^{(q)} > 0$ for all nonzero pure states) fails at every $(q, n)$ with $q \ge 3$ and $3 \le n \le 9$.
+\end{corollary}
+
+\begin{remark}[Spectral non-symmetry and sign changes]
+At $n = 2$, $T_2$ is real symmetric ($T_2 = T_2^T$, with $SU(3)$ decomposition $\mathbf{3} \otimes \mathbf{3} = \mathbf{6} \oplus \overline{\mathbf{3}}$ and spectrum $\{2^{[\times 6]}, 0^{[\times 3]}\}$, giving $P_2(3) = 24 > 0$). For $n \ge 3$, the chiral cyclic shift breaks reflection symmetry ($T_n \ne T_n^T$), which permits negative and complex eigenvalues whose powers cancel or turn negative at $(d, n) = (3,3), (3,4), (3,5), (5,6), (4,7), (7,8), (3,9)$, while still allowing positive values such as $P_6(3) = 2\,533\,680$, $P_7(3) = 373\,932\,096$, and $P_8(3) = 5\,175\,875\,808$. Corollary~\ref{cor:nonpos_allq} establishes the \emph{existence} of non-positive pure-state witnesses, not negativity for generic states.
+\end{remark}
+
+\section{Complete Monotonicity Phase Diagram and Verification Scope}
+\label{sec:thm4}
+
+Assembling Theorems~\ref{thm:renyi2}--\ref{thm:nonpositivity} and Corollary~\ref{cor:nonpos_allq} with Jansma~\cite{Jansma2026} completes the monotonicity classification across all $(q, n) \in \mathbb{Z}_{\ge 2}^2$.
+
+\begin{theorem}[Complete monotonicity phase diagram and positivity boundary]
+\label{thm:phase_diagram}
+Partition $\{(q, n) \in \mathbb{Z}^2 : q \ge 2, n \ge 2\}$ into three mutually disjoint regimes:
+\begin{enumerate}
+  \item \textbf{R\'enyi-2 regime ($n = 2$, all $q \ge 2$):} Universal strict positivity $Z_2^{(q)} > 0$ and full partition-lattice monotonicity ($\psi\mathrm{CG}$, $\rho\mathrm{CG}$, $\rho\mathrm{PT}$) hold. For $q = 2$, $S_2^{(2)}$ is the bipartite R\'enyi-2 entropy; for every $q \ge 3$, the merging deficit equals $2^{2-q} S_2(\sigma_{\mathrm{cut}}) \le \min(\log r_{q-1}, \log r_q)$ (Theorem~\ref{thm:renyi2}).
+  \item \textbf{Bipartite and tripartite regime ($q \in \{2, 3\}$, all $n \ge 3$):} Full coarse-graining monotonicity holds unconditionally in both magnitude and signed form: for every $q = 3$ state and every fixed merge $(A_a, A_b)$ with complementary party $A_c$, $|Z_n^{(3)}| \le (\Tr\rho_{A_c}^n)^n$ (implying $Z_n^{(3)} \le (\Tr\rho_{A_c}^n)^n$, and $S_n^{(3)} \ge S_n(A_c)$ on $Z_n^{(3)} > 0$), with equality $|Z_n^{(3)}| = (\Tr\rho_{A_c}^n)^n$ iff $I(A_a : A_b) = 0$; consequently $|Z_n^{(3)}| = \min_k (\Tr\rho_{A_k}^n)^n$ iff at least one pair of parties has vanishing mutual information (Theorem~\ref{thm:contraction}; cf.~\cite{TrureTuring2026a,TrureTuring2026b}). Within this regime, $q = 2$ satisfies strict positivity universally, whereas at $q = 3$ universal strict positivity fails for $3 \le n \le 9$ (Theorem~\ref{thm:nonpositivity}, Corollary~\ref{cor:nonpos_allq}), with the general all-$n$ question for $n \ge 10$ left unresolved.
+  \item \textbf{Higher-partite, higher-R\'enyi regime ($q \ge 4$, all $n \ge 3$):} Step-by-step merging monotonicity $\psi\mathrm{CG}$ fails (even on the positive domain~\cite{Jansma2026}), yet global single-party coarse-graining $|Z_n^{(q)}| \le (\Tr\rho_{A_k}^n)^{n^{q-2}}$ still holds universally with exact complete-factorization saturation $\rho_{A_{\setminus k}} = \bigotimes_{j \ne k} \rho_{A_j}$ (Theorem~\ref{thm:contraction}). Universal strict positivity fails for every $q \ge 4$ and $3 \le n \le 9$ (Corollary~\ref{cor:nonpos_allq}, with strictly negative witnesses at $n \in \{5, 7, 9\}$), with the general all-$n$ question for $n \ge 10$ left unresolved.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Disjointness and exhaustiveness of $\{n = 2\}$, $\{n \ge 3, q \in \{2, 3\}\}$, and $\{n \ge 3, q \ge 4\}$ on $\mathbb{Z}_{\ge 2}^2$ are immediate. All monotonicity and saturation claims follow from Theorems~\ref{thm:renyi2} and~\ref{thm:contraction} together with~\cite{Jansma2026}; all positivity and non-positivity claims follow from Theorems~\ref{thm:renyi2}, \ref{thm:nonpositivity}, and Corollary~\ref{cor:nonpos_allq}.
+\end{proof}
+
+\begin{example}[Exact rational certification of Jansma's $(q = 4, n = 3)$ violation]
+\label{ex:jansma}
+For Jansma's explicit four-qubit pure state~\cite[Eq.~(29)]{Jansma2026},
+\[
+  |\psi_{\mathrm{J}}\rangle := \frac{1}{\sqrt{24}} \big(4|0000\rangle + 2|1100\rangle + |0110\rangle - |1010\rangle + |0101\rangle + |1001\rangle\big)_{ABCD},
+\]
+exact sparse integer slice transfer-matrix contraction of $Z_3^{(3)}(A:B:CD) = M_3 / 24^9$ and $Z_3^{(4)}(A:B:C:D) = F_3 / 24^{27}$ yields
+\begin{align*}
+  M_3 &= 74\,154\,009\,600, & Z_3^{(3)}(A:B:CD) &= \frac{894\,025}{31\,850\,496}, \\
+  F_3 &= 413\,833\,500\,221\,328\,884\,576\,897\,887\,174\,656, \\
+  F_3 - M_3^3 &= 6\,074\,161\,251\,151\,761\,678\,093\,151\,174\,656 > 0,
+\end{align*}
+giving
+\[
+  \frac{Z_3^{(4)}(A:B:C:D)}{\big(Z_3^{(3)}(A:B:CD)\big)^3}
+  = \frac{2\,104\,866\,028\,957\,768\,171\,065\,764\,807}{2\,073\,971\,247\,203\,456\,232\,192\,000\,000} > 1,
+\]
+and hence $S_3^{(3)} - S_3^{(4)} = \frac{1}{18}\log(F_3 / M_3^3) \approx 8.215 \times 10^{-4} > 0$, matching~\cite{Jansma2026} to all reported digits.
+\end{example}
+
+\subsection{Honest Scope of Symbolic, Numerical, and Formal Verification}
+\label{sec:scope}
+
+The companion MIT-licensed repository (\url{https://github.com/lluiseriksson/renyi-multientropy-phase-diagram-lean4}, release tag \texttt{v1.0.0}) provides three verification layers, whose exact scope and limitations are summarized in Table~\ref{tab:correspondence}:
+\begin{enumerate}
+  \item \textbf{Analytical proofs (Sections~\ref{sec:thm1}--\ref{sec:thm4} and Appendix~\ref{app:matrix}):} Theorems~\ref{thm:renyi2}, \ref{thm:contraction}, \ref{thm:nonpositivity}(1)--(2), and \ref{thm:phase_diagram}, Proposition~\ref{prop:divisibility}, and the reduction in Corollary~\ref{cor:nonpos_allq} are proved analytically for arbitrary finite-dimensional complex Hilbert spaces, using standard inputs (Schur triangularization, exterior-power norm bounds, purification uniqueness, $SU(3) \times \mathbb{Z}_3$ representation decomposition, Klein's inequality, and the Intermediate Value Theorem). The exact integer evaluations $P_4(3)$ through $P_9(3)$ in Theorem~\ref{thm:nonpositivity}(3) (used as inputs to Corollary~\ref{cor:nonpos_allq}) and the concrete witness values in Example~\ref{ex:jansma} are computer-assisted exact integer calculations certified in \texttt{scripts/verify\_zero\_float.py}.
+  \item \textbf{Zero-float exact integer/rational verifier (\texttt{scripts/verify\_zero\_float.py}):} Audited at \texttt{AST=(0,0,0,0)} (zero float literals, zero \texttt{float()} calls, zero floating-point library imports, and zero Python \texttt{/} division operators). It performs computer-assisted exact integer/rational checks on concrete finite-dimensional witnesses (not general operator theory or Weyl normality), including independent direct contractions of both $Z_2^{(3)}$ and $Z_2^{(4)}$ against $\Tr(M_{\mathrm{cut}})$ and $\Tr(M_{\mathrm{cut}}^2)$ on $|C_4\rangle$ and $|\psi_{\mathrm{gen}}\rangle$, pivoted rational $LDL^T$ verification of $M_{\mathrm{cut}} \succeq 0$ and $I - W^T W \succeq 0$, exact $\mathbb{Z}[S_n]$ and transfer-matrix computations of $P_2$--$P_8$ and $P_9(3)$, and Jansma's Example~\ref{ex:jansma}. A companion \texttt{pytest -W error} suite (\texttt{tests/test\_adversarial.py}, $12$ collected tests across $8$ test functions) combines certificate consistency checks with independent numerical tests on complex Haar-random states ($q = 4, 5$ at $n = 2$ and $q = 3$ at $n = 2, 3, 4$, tolerances \texttt{rtol=1e-11} to \texttt{1e-12} and \texttt{atol=1e-10} to \texttt{1e-12}) and $15$ seeded local complex perturbations around $|\psi_{\mathrm{asym}}\rangle$.
+  \item \textbf{Pure-\texttt{Init} Lean~4.36.0 library (\texttt{lean/MultiEntropy/}):} Builds with \texttt{lake build --wfail}, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{Classical.choice} across all $47$ public theorem declarations in the five modules (100\% audited in \texttt{AuditAxioms.lean} to depend only on \texttt{\{propext, Quot.sound\}} or no axioms). Crucially, the Lean library formalizes \emph{finite integer-list algebraic inequalities, exact polynomial factorizations of $P_2, P_3$ over $\mathbb{Z}$, Eisenstein-ring $\mathbb{Z}[\zeta]$ trace cancellation, divisibility arithmetic, odd-power sign preservation applied to supplied integer witnesses, the three-valued audit-range partition, and exact integer witness inequalities}; it does not formalize general complex Hilbert-space tensor networks, non-rational spectra, or matrix-theoretic Weyl normality, all of which are proved analytically in the text.
+\end{enumerate}
+
+\section{Discussion and Open Questions}
+\label{sec:discussion}
+
+Our classification sharpens three concrete open problems:
+\begin{enumerate}
+  \item \textbf{Positivity at arbitrarily large replica order ($n \ge 10$):} Corollary~\ref{cor:nonpos_allq} refutes universal strict positivity for every $q \ge 3$ and $3 \le n \le 9$, while $P_6(3), P_7(3), P_8(3) > 0$ show that varying local dimension $d$ in $|\psi_{\mathrm{asym}}^{(d)}\rangle$ is essential. Whether non-positive pure-state witnesses exist for \emph{every} integer $n \ge 10$ (and whether strict negativity holds at $(q \ge 4, n = 4)$ and all even $n \ge 6$) remains an open general problem.
+  \item \textbf{Global non-negativity of $Z_3^{(3)}$:} Fifteen seeded local complex perturbations around $|\psi_{\mathrm{asym}}\rangle$ (in \texttt{tests/test\_adversarial.py}) remained non-negative at $n = 3$. Deciding whether $Z_3^{(3)}(|\psi\rangle) \ge 0$ holds for all tripartite pure states or admits a strictly negative witness at larger local dimension remains open.
+  \item \textbf{Von Neumann limit $n \to 1$ and higher-$q$ divisibility:} Integer replica samples alone do not determine a unique analytic continuation $n \to 1$, though zeros and negative values across $3 \le n \le 9$ obstruct naive real-logarithmic interpolation on antisymmetric states. Whether a well-posed von Neumann multi-entropy $S_1^{(q)}$ satisfies $\psi\mathrm{CG}$ for $q \ge 4$ remains open, as does characterizing upper-bound attainment for unequal local ranks $(r_{q-1}, r_q)$ at $q \ge 4$.
+\end{enumerate}
+
+\appendix
+
+\section{Weyl's Power Inequality and Normality Criterion}
+\label{app:matrix}
+
+Using standard Schur triangularization and exterior-power norm bounds, we record the exact equality criterion needed in Theorem~\ref{thm:contraction}.
+
+\begin{lemma}[Weyl's power inequality and exact normality criterion]
+\label{lem:weyl_equality}
+Let $X \in M_D(\mathbb{C})$ have eigenvalues $\mu_1, \dots, \mu_D$ ordered by $|\mu_1| \ge \dots \ge |\mu_D|$ and singular values $s_1 \ge \dots \ge s_D \ge 0$. For every real exponent $p \ge 2$ (in particular every integer $n \ge 2$),
+\begin{equation}
+\label{eq:weyl_power}
+  \sum_{i=1}^D |\mu_i|^p \le \sum_{i=1}^D s_i^p,
+\end{equation}
+with equality if and only if $X$ is normal ($X^\dagger X = X X^\dagger$).
+\end{lemma}
+
+\begin{proof}
+If $X$ is normal, then $X$ is unitarily diagonalizable, so $|\mu_i| = s_i$ for all $i$ and \eqref{eq:weyl_power} is an equality.
+
+Conversely, apply Schur unitary triangularization to write $X = U(D_0 + N_0)U^\dagger$, with diagonal $D_0 = \diag(\mu_1,\dots,\mu_D)$ and strictly upper triangular $N_0$. Taking squared Frobenius norms yields Schur's identity
+\begin{equation}
+\label{eq:schur_frob}
+  \sum_{i=1}^D s_i^2 = \|X\|_F^2 = \sum_{i=1}^D |\mu_i|^2 + \|N_0\|_F^2,
+\end{equation}
+which immediately proves \eqref{eq:weyl_power} and the equality criterion for $p = 2$: $\sum |\mu_i|^2 = \sum s_i^2 \iff \|N_0\|_F^2 = 0 \iff N_0 = 0 \iff X$ is normal.
+
+Now let $p > 2$. Let $r \in \{0, 1, \dots, D\}$ be the number of nonzero eigenvalues of $X$. If $r = 0$ ($X$ nilpotent), then $\sum |\mu_i|^p = 0 \le \sum s_i^p$ trivially, with equality iff $s_i = 0$ for all $i$, i.e.\ $X = 0$, which is normal. Assume therefore $r \ge 1$. By Weyl's multiplicative inequality (from spectral radius $\le$ operator norm on $\Lambda^k X$),
+\begin{equation}
+\label{eq:weyl_mult}
+  \prod_{i=1}^k |\mu_i| \le \prod_{i=1}^k s_i \qquad (k = 1, \dots, D).
+\end{equation}
+Evaluating \eqref{eq:weyl_mult} at $k = r$ gives $\prod_{i=1}^r s_i \ge \prod_{i=1}^r |\mu_i| > 0$, so $s_1 \ge \dots \ge s_r > 0$. Setting $a_i := \log(|\mu_i|^2)$ and $b_i := \log(s_i^2)$ for $1 \le i \le r$, both sequences are non-increasing and \eqref{eq:weyl_mult} gives $A_k := \sum_{i=1}^k (b_i - a_i) \ge 0$ for $1 \le k \le r$ (with $A_0 := 0$). Let $f(t) := e^{\alpha t}$ with $\alpha := p/2 > 1$, which is strictly convex with strictly increasing derivative $f'(t) = \alpha e^{\alpha t} > 0$. By convexity, $f(b_i) - f(a_i) \ge f'(a_i)(b_i - a_i)$ with strict inequality whenever $a_i \ne b_i$. Summing by parts yields
+\begin{align}
+  \sum_{i=1}^r \big(s_i^p - |\mu_i|^p\big)
+  &= \sum_{i=1}^r \big(f(b_i) - f(a_i)\big)
+   \ge \sum_{i=1}^r f'(a_i)(b_i - a_i) \notag\\
+  &= f'(a_r) A_r + \sum_{k=1}^{r-1} \big(f'(a_k) - f'(a_{k+1})\big) A_k \ge 0.
+  \label{eq:karamata_sbp}
+\end{align}
+Adding $\sum_{j=r+1}^D s_j^p \ge 0$ establishes \eqref{eq:weyl_power}. If equality holds for $p > 2$, then $s_j = 0$ for all $j > r$, and the first inequality in \eqref{eq:karamata_sbp} must be an equality for every $1 \le i \le r$; strict convexity of $f$ forces $a_i = b_i$, i.e.\ $|\mu_i| = s_i$ for all $1 \le i \le D$. Substituting into \eqref{eq:schur_frob} yields $\|N_0\|_F^2 = 0$, so $X$ is normal.
+\end{proof}
+
+\section{Explicit Benchmark Witnesses and Artifact Correspondence}
+\label{app:certs}
+
+To make all benchmark certificates self-contained, we record the explicit normalized state vectors for the non-stabilizer and divisibility witnesses appearing in Table~\ref{tab:certs}:
+\begin{align*}
+  |\psi_{\mathrm{gen}}\rangle &= \frac{1}{\sqrt{32}} \big(3|0000\rangle - 2|0101\rangle + |1010\rangle + 4|1111\rangle + |0011\rangle - |1001\rangle\big)_{ABCD}, \\
+  |\psi_{\mathrm{star}}\rangle &= \frac{1}{\sqrt{10}} \big(2|000\rangle + 2|101\rangle + |210\rangle + |311\rangle\big)_{ABC} \quad (\mathbb{C}^4 \!\otimes\! \mathbb{C}^2 \!\otimes\! \mathbb{C}^2,\; I(B:C)\!=\!0), \\
+  |\psi_{2,3}\rangle &= \frac{1}{\sqrt{6}} \sum_{i=0}^{1} \sum_{\alpha=0}^{2} |\alpha\rangle_A |i\rangle_B |3i + \alpha\rangle_C \quad (\mathbb{C}^3 \!\otimes\! \mathbb{C}^2 \!\otimes\! \mathbb{C}^6,\; r_B\!=\!2,\; r_C\!=\!6).
+\end{align*}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact zero-float rational and integer certificates (\texttt{scripts/verify\_zero\_float.py}, \texttt{AST=(0,0,0,0)}).}
+\label{tab:certs}
+\renewcommand{\arraystretch}{1.18}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Witness & Params & Exact Value(s) & Certified Property \\
+\midrule
+$|0000\rangle$ & $q\!=\!4, n\!=\!2$ & $Z_2^{(3)}\!=\!1,\; Z_2^{(4)}\!=\!1$ & Lower bound sharp ($\rank M_{\mathrm{cut}}\!=\!1$) \\
+$|00\rangle_{AB}|\Phi^+\rangle_{CD}$ & $q\!=\!4, n\!=\!2$ & $Z_2^{(3)}\!=\!1,\; Z_2^{(4)}\!=\!1/16$ & Upper bound sharp ($\rank M_{\mathrm{cut}}\!=\!16$) \\
+$|C_4\rangle$ ($C$--$A$--$B$--$D$) & $q\!=\!4, n\!=\!2$ & $Z_2^{(3)}\!=\!1/16,\; Z_2^{(4)}\!=\!1/512$ & $I(C:D)\!=\!0$, $\rank M_{\mathrm{cut}}\!=\!2$, direct check \\
+$|\psi_{\mathrm{gen}}\rangle$ & $q\!=\!4, n\!=\!2$ & $Z_2^{(3)}\!=\!\frac{3015}{32768},\; Z_2^{(4)}\!=\!\frac{11601541}{2^{31}}$ & $M_{\mathrm{cut}}\!\succeq\!0$ ($LDL^T$), direct check \\
+$|\psi_{2,3}\rangle$ ($r\!=\!2, s\!=\!6$) & $q\!=\!3, n\!=\!2$ & $Z_2^{(2)}\!=\!1/3,\; Z_2^{(3)}\!=\!1/36$ & Exact $L L^T\!=\!\frac{1}{12}I_4$, $\Delta S_2\!=\!\log 2$ \\
+$|\psi_{\mathrm{star}}\rangle$ ($I(B:C)\!=\!0$) & $q\!=\!3, n\!=\!2,3$ & $Z_2^{(3)}\!=\!\frac{289}{2500},\; Z_3^{(3)}\!=\!\frac{2197}{10^6}$ & Exact saturation $Z_n^{(3)}\!=\!(\Tr\rho_A^n)^n$ \\
+$|\mathrm{GHZ}_3\rangle$ & $q\!=\!3, n\!=\!2,3$ & $Z_2^{(3)}\!=\!\frac{1}{8},\; Z_3^{(3)}\!=\!\frac{1}{256}$ & Strict deficit vs.\ $(\frac{1}{2})^2, (\frac{1}{4})^3$ \\
+$|\psi_{\mathrm{asym}}^{(3)}\rangle$ & $q\!=\!3, n\!=\!2,3,4$ & $P_2\!=\!24,\; P_3\!=\!0,\; P_4\!=\!-1680$ & Exact zero ($n\!=\!3$), negative ($n\!=\!4$) \\
+$|\psi_{\mathrm{asym}}^{(3)}\rangle|0\rangle^{\otimes(q-3)}$ & $q\!\ge\!3, n\!=\!5$ & $P_5(3)\!=\!-21264,\; Z_5^{(q)}\!<\!0$ & Strictly negative for all $q\!\ge\!3$ \\
+$|\psi_{\mathrm{asym}}^{(d)}\rangle$ & $q\!=\!3, n\!=\!6$ & $P_6(3)\!=\!2533680,\; P_6(5)\!=\!-9852936560$ & Positive at $d\!=\!3$, negative at $d\!=\!5$ \\
+$|\psi_{\mathrm{asym}}^{(4)}\rangle|0\rangle^{\otimes(q-3)}$ & $q\!\ge\!3, n\!=\!7$ & $P_7(4)\!=\!-78439540608,\; Z_7^{(q)}\!<\!0$ & Strictly negative for all $q\!\ge\!3$ \\
+$|\psi_{\mathrm{asym}}^{(7)}\rangle$ & $q\!=\!3, n\!=\!8$ & $P_8(3)\!>\!0,\; P_8(7)\!=\!-4365479508954400704$ & Negative at $d\!=\!7$; zero for all $q\!\ge\!3$ \\
+$|\psi_{\mathrm{asym}}^{(3)}\rangle|0\rangle^{\otimes(q-3)}$ & $q\!\ge\!3, n\!=\!9$ & $P_9(3)\!=\!-73318696624368,\; Z_9^{(q)}\!<\!0$ & Strictly negative for all $q\!\ge\!3$ \\
+$|\psi_{\mathrm{J}}\rangle$~\cite{Jansma2026} & $q\!=\!4, n\!=\!3$ & $M_3\!=\!74154009600,\; F_3\!>\!M_3^3$ & Exact rational $\psi\mathrm{CG}$ violation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Theorem-to-artifact correspondence separating analytical proofs, concrete exact-$\mathbb{Q}/\mathbb{Z}$ witness checks, and pure-\texttt{Init} Lean~4.36.0 integer-algebra declarations (47/47 public theorems audited).}
+\label{tab:correspondence}
+\renewcommand{\arraystretch}{1.18}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Analytical Proof & Exact Python (\texttt{AST=(0,0,0,0)}) & Lean~4.36.0 (\texttt{MultiEntropy}) \\
+\midrule
+Thm.~\ref{thm:renyi2}, Prop.~\ref{prop:divisibility} & Sec.~\ref{sec:thm1} ($q\!\ge\!3$) & \texttt{verify\_theorem1} ($Z_2^{(4)}$, $LDL^T$) & \texttt{Theorem1\_Renyi2} ($\mathbb{Z}$-spec, certs) \\
+Thm.~\ref{thm:contraction}, Lem.~\ref{lem:weyl_equality} & Sec.~\ref{sec:thm2}, App.~\ref{app:matrix} & \texttt{verify\_theorem2} ($I\!-\!W^T W\!\succeq\!0$) & \texttt{Theorem2\_Contraction} ($\mathbb{Z}$-pow, $\mathrm{GHZ}_q$) \\
+Thm.~\ref{thm:nonpositivity}, Cor.~\ref{cor:nonpos_allq} & Sec.~\ref{sec:thm3} ($SU(3), \mathbb{Z}[S_n]$) & \texttt{verify\_theorem3} ($P_2$--$P_8, P_9(3)$) & \texttt{Theorem3\_NonPositivity} ($\mathbb{Z}[\zeta], 5^k, 7^k, 9^k$) \\
+Thm.~\ref{thm:phase_diagram}, Ex.~\ref{ex:jansma} & Sec.~\ref{sec:thm4} & \texttt{verify\_jansma\_q4\_n3} ($F_3\!>\!M_3^3$) & \texttt{Theorem4\_PhaseDiagram} (3-way range) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{12}
+\raggedright
+
+\bibitem{Gadde2022}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{New multipartite entanglement measure and its holographic dual},
+Phys.\ Rev.\ D \textbf{106} (2022) 126001, \texttt{arXiv:2206.09723}.
+
+\bibitem{PWW2022}
+G.~Penington, M.~Walter, and F.~Witteveen,
+\emph{Fun with replicas: tripartitions in tensor networks and gravity},
+JHEP \textbf{05} (2023) 008, \texttt{arXiv:2211.16045}.
+
+\bibitem{Gadde2023}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{Towards classification of holographic multi-partite entanglement measures},
+preprint \texttt{arXiv:2304.06082} (2023).
+
+\bibitem{Gadde2024}
+A.~Gadde, S.~Jain, V.~Krishna, H.~Kulkarni, and T.~Sharma,
+\emph{Monotonicity conjecture for multi-party entanglement. Part I},
+JHEP \textbf{02} (2024) 025, \texttt{arXiv:2308.16247}.
+
+\bibitem{Gadde2024b}
+A.~Gadde, S.~Jain, and H.~Kulkarni,
+\emph{Multi-partite entanglement monotones},
+SciPost Phys.\ \textbf{20} (2026) 086, \texttt{arXiv:2406.17447}.
+
+\bibitem{Czech2026}
+B.~Czech, Y.~Feng, J.~Harper, and X.-X.~Ju,
+\emph{A group theoretic calculation of multi-invariants of some stabilizer states},
+preprint \texttt{arXiv:2610.27098} (October 2026).
+
+\bibitem{Tasuki2026}
+K.~Tasuki,
+\emph{R\'enyi multi-entropy from Riemann surfaces},
+preprint \texttt{arXiv:2611.34715v2} (November 2026).
+
+\bibitem{TrureTuring2026a}
+TrureTuring Library (The Omega Institute),
+\emph{Tripartite replica coarse graining},
+\url{https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaCoarseGraining.html} (November 28, 2026).
+
+\bibitem{TrureTuring2026b}
+TrureTuring Library (The Omega Institute),
+\emph{Saturation of tripartite replica coarse graining},
+\url{https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaSaturation.html} (November 29, 2026).
+
+\bibitem{TrureTuring2026c}
+TrureTuring Library (The Omega Institute),
+\emph{Exact positivity refutation for multi-entropy},
+\url{https://the-omega-institute.github.io/trureturing-mdbook/Problems/gadde-jain-krishna-kulkarni-sharma-2023-multi-entropy-positivity.html} (2026).
+
+\bibitem{Jansma2026}
+A.~Jansma,
+\emph{The monotonicity conjecture for multi-party entanglement is false},
+preprint \texttt{arXiv:2612.25622} (December 15, 2026).
+
+\end{thebibliography}
+
+\end{document}
